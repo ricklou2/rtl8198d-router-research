@@ -50,6 +50,14 @@ docs/zh-Hant/overview.md     docs/zh-Hant/command-reference.md
 tools/gen_command_reference.py   從 .cli 復現本文命令表的指令碼
 ```
 
+以下每篇文件均提供三種語言版本，點擊對應語言即可開啟：
+
+| 文件 | 簡體中文 | English | 繁體中文 |
+|---|---|---|---|
+| 控制面總覽 | [簡體中文](docs/zh-Hans/overview.md) | [English](docs/en/overview.md) | [繁體中文](docs/zh-Hant/overview.md) |
+| diagshell 命令字典（38 模組、2890 條命令） | [簡體中文](docs/zh-Hans/diagshell-reference.md) | [English](docs/en/diagshell-reference.md) | [繁體中文](docs/zh-Hant/diagshell-reference.md) |
+| `/dev/rtcore` 與 procfs 逐檔案詳解 | [簡體中文](docs/zh-Hans/fs-reference.md) | [English](docs/en/fs-reference.md) | [繁體中文](docs/zh-Hant/fs-reference.md) |
+
 ## 快速上手
 
 ```sh

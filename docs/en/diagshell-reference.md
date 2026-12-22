@@ -19,7 +19,14 @@ RTL8198D has two incompatible open implementations:
 
 ## 2. What diagshell is
 
-Realtek's runtime switch/PON debug tool, package version 4.1, described in its own Makefile as `Realtek switch/pon debug Tool` and `Switch/Pon runtime debug/configuration tool`.
+Realtek's runtime switch/PON debug tool, and its package definition is quite explicit:
+
+```
+PKG_NAME:=diagshell
+PKG_VERSION:=4.1
+TITLE:=Realtek switch/pon debug Tool
+description:=Switch/Pon runtime debug/configuration tool
+```
 
 Three parts:
 
@@ -39,6 +46,12 @@ Platform layer lives in `sdk/src/dal/rtl9607c/` (`dal_rtl9607c_switch.c`, `_l2.c
 
 ```sh
 diagshell
+```
+
+To leave:
+
+```
+exit
 ```
 
 Exit with `exit` — the only top-level command in `diag_shell.cli`. Enum values must match `.cli` exactly (`wfq`, not `WFQ`).
@@ -93,6 +106,12 @@ port set mac-force port 1 ability 1000f flow-control enable    # force 1G full d
 port get mac-force port 1                                     # read back
 ```
 
+Check once more that the link is really up:
+
+```sh
+port get status port 1
+```
+
 L2 example:
 
 ```sh
@@ -104,7 +123,7 @@ Runtime changes are not automatically persisted; persistence depends on `scfg` (
 
 ## 8. Module index
 
-| 模块 | 命令数 | 用途 |
+| Module | Command count | Purpose |
 |---|---|---|
 | `port` | 73 | Physical port layer: MAC/PHY abilities, autoneg, forced speed, SerDes, EEE, isolation and loopback. |
 | `switch` | 47 | Switch-global knobs: MAC address, max frame length, IPG compensation, backpressure, global reset, system init. |
@@ -150,11 +169,11 @@ Runtime changes are not automatically persisted; persistence depends on `scfg` (
 | `ponmac` | 52 | PON MAC common layer (PON domain). |
 | `pbo` | 74 | PBO: burst output / optical power parameters (PON domain). |
 
-## port（73 条）
+## port(73 commands)
 
 Physical port layer: MAC/PHY abilities, autoneg, forced speed, SerDes, EEE, isolation and loopback.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>port init</code> | init configuration |
 | 2 | <code>port dump isolation</code> | dump port isolation |
@@ -230,19 +249,19 @@ Physical port layer: MAC/PHY abilities, autoneg, forced speed, SerDes, EEE, isol
 | 72 | <code>port set green port ( &lt;PORT_LIST:ports&gt; &#124; all ) state ( disable &#124; enable )</code> | set port (ports) |
 | 73 | <code>port get green port ( &lt;PORT_LIST:ports&gt; &#124; all ) state</code> | query port (ports) |
 
-示例：
+Examples:
 
 ```
-port get status port all                 # 看所有端口链路/速率/双工
-port set mac-force port 1 ability 1000f flow-control enable   # 强制千兆全双工+流控
-port get phy-reg port 1 page 0 register 0  # 读 PHY 寄存器 0
+port get status port all                 # show link/speed/duplex of all ports
+port set mac-force port 1 ability 1000f flow-control enable   # force GbE full duplex + flow control
+port get phy-reg port 1 page 0 register 0  # read PHY register 0
 ```
 
-## switch（47 条）
+## switch(47 commands)
 
 Switch-global knobs: MAC address, max frame length, IPG compensation, backpressure, global reset, system init.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>switch init</code> | init configuration |
 | 2 | <code>switch get 48-pass-1 state</code> | query 48-pass-1 |
@@ -292,27 +311,27 @@ Switch-global knobs: MAC address, max frame length, IPG compensation, backpressu
 | 46 | <code>switch set system-init rldp mac &lt;MACADDR:mac&gt;</code> | set system init (mac) |
 | 47 | <code>switch get thermal</code> | query thermal |
 
-示例：
+Examples:
 
 ```
-switch get mac-address                    # 读交换机 MAC
-switch set max-pkt-len port all length 1536  # 全局最大帧长
-switch reset switch-core                 # 复位交换核心（会断网）
+switch get mac-address                    # read switch MAC
+switch set max-pkt-len port all length 1536  # global maximum frame length
+switch reset switch-core                 # reset switch core (drops network connection)
 ```
 
-## vlan（81 条）
+## vlan(81 commands)
 
 VLAN table: create/delete VLANs, member ports, tagging mode.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>vlan init</code> | init configuration |
-| 2 | <code>vlan create vlan-table vid &lt;UINT:vid&gt;</code> | 执行 vlan create vlan-table vid <UINT:vid> |
-| 3 | <code>vlan destroy vlan-table all { restore-default-vlan }</code> | 执行 vlan destroy vlan-table all { restore-default-vlan } |
-| 4 | <code>vlan destroy vlan-table vid &lt;UINT:vid&gt;</code> | 执行 vlan destroy vlan-table vid <UINT:vid> |
-| 5 | <code>vlan destroy vlan-table all untag</code> | 执行 vlan destroy vlan-table all untag |
-| 6 | <code>vlan destroy entry all</code> | 执行 vlan destroy entry all |
-| 7 | <code>vlan destroy entry &lt;UINT:index&gt;</code> | 执行 vlan destroy entry <UINT:index> |
+| 2 | <code>vlan create vlan-table vid &lt;UINT:vid&gt;</code> | Runs vlan create vlan-table vid <UINT:vid> |
+| 3 | <code>vlan destroy vlan-table all { restore-default-vlan }</code> | Runs vlan destroy vlan-table all { restore-default-vlan } |
+| 4 | <code>vlan destroy vlan-table vid &lt;UINT:vid&gt;</code> | Runs vlan destroy vlan-table vid <UINT:vid> |
+| 5 | <code>vlan destroy vlan-table all untag</code> | Runs vlan destroy vlan-table all untag |
+| 6 | <code>vlan destroy entry all</code> | Runs vlan destroy entry all |
+| 7 | <code>vlan destroy entry &lt;UINT:index&gt;</code> | Runs vlan destroy entry <UINT:index> |
 | 8 | <code>vlan get state</code> | query configuration |
 | 9 | <code>vlan set state ( enable &#124; disable )</code> | set configuration (on/off) |
 | 10 | <code>vlan get vlan-treat vid ( 0 &#124; 4095 ) type</code> | query VLAN |
@@ -388,23 +407,23 @@ VLAN table: create/delete VLANs, member ports, tagging mode.
 | 80 | <code>vlan get tag-mode ( ip4mc &#124; ip6mc ) port ( &lt;PORT_LIST:ports&gt; &#124; all )</code> | query mode (ports) |
 | 81 | <code>vlan set tag-mode ( ip4mc &#124; ip6mc ) port ( &lt;PORT_LIST:ports&gt; &#124; all ) ( original &#124; keep-format &#124; priority-tag &#124; default )</code> | set format (ports) |
 
-示例：
+Examples:
 
 ```
-vlan set vid 100 state enable             # 建 VLAN 100
-vlan set member port 2 vid 100 state enable  # 端口 2 加入
+vlan set vid 100 state enable             # create VLAN 100
+vlan set member port 2 vid 100 state enable  # add port 2 to it
 ```
 
-## svlan（94 条）
+## svlan(94 commands)
 
 SVLAN (outer VLAN) table and VLAN conversion rules for QinQ.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>svlan init</code> | init configuration |
-| 2 | <code>svlan create svlan-table svid &lt;UINT:svid&gt;</code> | 执行 svlan create svlan-table svid <UINT:svid> |
-| 3 | <code>svlan destroy svlan-table all</code> | 执行 svlan destroy svlan-table all |
-| 4 | <code>svlan destroy svlan-table svid &lt;UINT:svid&gt;</code> | 执行 svlan destroy svlan-table svid <UINT:svid> |
+| 2 | <code>svlan create svlan-table svid &lt;UINT:svid&gt;</code> | Runs svlan create svlan-table svid <UINT:svid> |
+| 3 | <code>svlan destroy svlan-table all</code> | Runs svlan destroy svlan-table all |
+| 4 | <code>svlan destroy svlan-table svid &lt;UINT:svid&gt;</code> | Runs svlan destroy svlan-table svid <UINT:svid> |
 | 5 | <code>svlan get priority-source</code> | query configuration |
 | 6 | <code>svlan set priority-source ( internal-priority &#124; dot1q-priority &#124; svlan-member-config &#124; port-based-priority &#124; outer-tag-priority )</code> | set port |
 | 7 | <code>svlan get service-port</code> | query port |
@@ -496,18 +515,18 @@ SVLAN (outer VLAN) table and VLAN conversion rules for QinQ.
 | 93 | <code>svlan get ext-pvid port ( &lt;PORT_LIST:ports&gt; &#124; all )</code> | query port (ports) |
 | 94 | <code>svlan set ext-pvid port ( &lt;PORT_LIST:ports&gt; &#124; all ) svid &lt;UINT:svid&gt;</code> | set port (ports, svid) |
 
-示例：
+Examples:
 
 ```
 svlan set vid 200 state enable
 svlan get vid 200
 ```
 
-## l2（217 条）
+## l2(217 commands)
 
 L2 forwarding tables: unicast/multicast/IP-multicast entries, learning/aging, flooding and miss actions, hash debug.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>l2-table init</code> | init configuration |
 | 2 | <code>l2-table del all { include-static }</code> | delete configuration |
@@ -727,20 +746,20 @@ L2 forwarding tables: unicast/multicast/IP-multicast entries, learning/aging, fl
 | 216 | <code>l2-table get hash ( uc-svl &#124; uc-ivl &#124; mc-svl &#124; mc-ivl &#124; mc-only &#124; sip-gip &#124; gip-fid &#124; gip-vid &#124; gip-only &#124; gip-fid-sipfilter &#124; gip-vid-sipfilter &#124; dip6 )</code> | query configuration |
 | 217 | <code>l2-table show hash</code> | show configuration |
 
-示例：
+Examples:
 
 ```
-l2-table get mac-ucast vid 100 mac-address 00:11:22:33:44:55  # 查表项
-l2-table set flush mac-ucast             # 清空动态表
-l2-table set aging-time 300              # 老化 300 秒
-l2-table get lookup-miss port 1 unicast action  # 未命中单播动作
+l2-table get mac-ucast vid 100 mac-address 00:11:22:33:44:55  # look up the table entry
+l2-table set flush mac-ucast             # clear the dynamic table
+l2-table set aging-time 300              # age after 300 seconds
+l2-table get lookup-miss port 1 unicast action  # action on unicast lookup miss
 ```
 
-## acl（151 条）
+## acl(151 commands)
 
 ACL: rule fields, actions (permit/drop/trap/mirror/redirect/meter), templates and range tables.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>acl init</code> | init configuration |
 | 2 | <code>acl show</code> | show configuration |
@@ -894,7 +913,7 @@ ACL: rule fields, actions (permit/drop/trap/mirror/redirect/meter), templates an
 | 150 | <code>acl get entry valid</code> | query entry |
 | 151 | <code>acl dump debug counter</code> | dump configuration |
 
-示例：
+Examples:
 
 ```
 acl init
@@ -903,11 +922,11 @@ acl set action drop
 acl set port 1 state enable
 ```
 
-## classf（108 条）
+## classf(108 commands)
 
 Classifier: match VLAN/priority/ethertype/protocol bits and apply upstream/downstream actions.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>classf show</code> | show configuration |
 | 2 | <code>classf clear</code> | clear configuration |
@@ -1018,7 +1037,7 @@ Classifier: match VLAN/priority/ethertype/protocol bits and apply upstream/downs
 | 107 | <code>classf set trap-pri &lt;UINT:pri&gt;</code> | set trap priority (pri) |
 | 108 | <code>classf get trap-pri</code> | query trap priority |
 
-示例：
+Examples:
 
 ```
 classf init
@@ -1026,11 +1045,11 @@ classf set rule tag-vid data 100 mask fff
 classf set upstream-action drop enable
 ```
 
-## qos（49 条）
+## qos(49 commands)
 
 QoS: priority selectors, priority-to-queue mapping, scheduling (strict/wfq/wrr), weights, DSCP/802.1p remarking.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>qos init</code> | init configuration |
 | 2 | <code>qos get priority-selector group-id &lt;UINT:index&gt;</code> | query priority selector (index) |
@@ -1082,7 +1101,7 @@ QoS: priority selectors, priority-to-queue mapping, scheduling (strict/wfq/wrr),
 | 48 | <code>qos get remarking port ( &lt;PORT_LIST:ports&gt; &#124; all ) dot1p source</code> | query remarking (ports) |
 | 49 | <code>qos set remarking port ( &lt;PORT_LIST:ports&gt; &#124; all ) dot1p source ( original-ctag-priority &#124; user-priority )</code> | set remarking (ports) |
 
-示例：
+Examples:
 
 ```
 qos init
@@ -1090,11 +1109,11 @@ qos get priority-to-queue port 1
 qos set scheduling algorithm port 1 queue-id 0 strict
 ```
 
-## meter（16 条）
+## meter(16 commands)
 
 Meters: token-bucket parameters (CIR/CBS/EBS) referenced by ACL/QoS.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>meter init</code> | init configuration |
 | 2 | <code>meter get entry &lt;MASK_LIST:index&gt;</code> | query entry (index) |
@@ -1113,18 +1132,18 @@ Meters: token-bucket parameters (CIR/CBS/EBS) referenced by ACL/QoS.
 | 15 | <code>meter get entry &lt;MASK_LIST:index&gt; meter-mode</code> | query entry (index) |
 | 16 | <code>meter set entry &lt;MASK_LIST:index&gt; meter-mode ( bit-rate &#124; packet-rate )</code> | set entry (index) |
 
-示例：
+Examples:
 
 ```
 meter init
 meter get entry 0
 ```
 
-## bandwidth（26 条）
+## bandwidth(26 commands)
 
 Bandwidth: port/queue rate limiting, ingress flow control, IFG accounting, host bandwidth table.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>bandwidth init</code> | init configuration |
 | 2 | <code>bandwidth get egress ifg</code> | query egress |
@@ -1153,18 +1172,18 @@ Bandwidth: port/queue rate limiting, ingress flow control, IFG accounting, host 
 | 25 | <code>bandwidth get host entry &lt;UINT:index&gt; ( ingress &#124; egress ) meter-index</code> | query entry (index) |
 | 26 | <code>bandwidth set host entry &lt;UINT:index&gt; ( ingress &#124; egress ) meter-index &lt;UINT:meter_index&gt;</code> | set entry (index, meter_index) |
 
-示例：
+Examples:
 
 ```
-bandwidth set ingress port 1 rate 100000   # 入向 100Mbps（单位见正文）
+bandwidth set ingress port 1 rate 100000   # ingress 100 Mbps (units see body text)
 bandwidth get egress port all
 ```
 
-## flowctrl（94 条）
+## flowctrl(94 commands)
 
 Flow control: pause frames, watermarks, drop policy, congestion management.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>flowctrl dump threshold ( switch &#124; pon &#124; swpbo )</code> | dump switch global |
 | 2 | <code>flowctrl dump used-page ( switch &#124; pon )</code> | dump switch global |
@@ -1261,29 +1280,29 @@ Flow control: pause frames, watermarks, drop policy, congestion management.
 | 93 | <code>flowctrl set ingress port ( &lt;PORT_LIST:port&gt; &#124; all ) fc-drop-ctrl state ( enable &#124; disable )</code> | set ingress (on/off) (port) |
 | 94 | <code>flowctrl get ingress port ( &lt;PORT_LIST:port&gt; &#124; all ) fc-drop-ctrl state</code> | query ingress (port) |
 
-## storm_control（11 条）
+## storm_control(11 commands)
 
 Storm control: rate limits and actions for broadcast/multicast/unknown unicast.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
-| 1 | <code>storm-control get ( broadcast &#124; multicast &#124; unknown-multicast &#124; unknown-unicast ) alternated</code> | 执行 storm-control get ( broadcast | multicast | unknown-multicast | unknown-unicast ) alternated |
-| 2 | <code>storm-control set ( broadcast &#124; multicast &#124; unknown-multicast &#124; unknown-unicast ) alternated ( disabled &#124; arp-storm &#124; dhcp-storm &#124; igmp-mld-storm )</code> | 执行 storm-control set ( broadcast | multicast | unknown-multicast | unknown-unicast ) alternated ( disabled | arp-storm | dhcp-storm | igmp-mld-storm ) |
-| 3 | <code>storm-control get ( broadcast &#124; multicast &#124; unknown-multicast &#124; unknown-unicast &#124; arp-storm &#124; dhcp-storm &#124; igmp-mld-storm )</code> | 执行 storm-control get ( broadcast | multicast | unknown-multicast | unknown-unicast | arp-storm | dhcp-storm | igmp-mld-storm ) |
-| 4 | <code>storm-control set ( broadcast &#124; multicast &#124; unknown-multicast &#124; unknown-unicast &#124; arp-storm &#124; dhcp-storm &#124; igmp-mld-storm ) state ( disable &#124; enable )</code> | 执行 storm-control set ( broadcast | multicast | unknown-multicast | unknown-unicast | arp-storm | dhcp-storm | igmp-mld-storm ) state ( disable | enable ) |
-| 5 | <code>storm-control get ( broadcast &#124; multicast &#124; unknown-multicast &#124; unknown-unicast &#124; arp-storm &#124; dhcp-storm &#124; igmp-mld-storm ) port ( &lt;PORT_LIST:ports&gt; &#124; all )</code> | 执行 storm-control get ( broadcast | multicast | unknown-multicast | unknown-unicast | arp-storm | dhcp-storm | igmp-mld-storm ) port ( <PORT_LIST:ports> | all ) |
-| 6 | <code>storm-control set ( broadcast &#124; multicast &#124; unknown-multicast &#124; unknown-unicast &#124; arp-storm &#124; dhcp-storm &#124; igmp-mld-storm ) port ( &lt;PORT_LIST:ports&gt; &#124; all ) state ( disable &#124; enable )</code> | 执行 storm-control set ( broadcast | multicast | unknown-multicast | unknown-unicast | arp-storm | dhcp-storm | igmp-mld-storm ) port ( <PORT_LIST:ports> | all ) state ( disable | enable ) |
-| 7 | <code>storm-control set ( broadcast &#124; multicast &#124; unknown-multicast &#124; unknown-unicast &#124; arp-storm &#124; dhcp-storm &#124; igmp-mld-storm ) port ( &lt;PORT_LIST:ports&gt; &#124; all ) meter &lt;UINT:index&gt;</code> | 执行 storm-control set ( broadcast | multicast | unknown-multicast | unknown-unicast | arp-storm | dhcp-storm | igmp-mld-storm ) port ( <PORT_LIST:ports> | all ) meter <UINT:index> |
-| 8 | <code>storm-control get bypass-packet ( igmp &#124; cdp &#124; csstp ) state</code> | 执行 storm-control get bypass-packet ( igmp | cdp | csstp ) state |
-| 9 | <code>storm-control set bypass-packet ( igmp &#124; cdp &#124; csstp ) state ( disable &#124; enable )</code> | 执行 storm-control set bypass-packet ( igmp | cdp | csstp ) state ( disable | enable ) |
-| 10 | <code>storm-control get bypass-packet rma &lt;UINT:rma_tail&gt; state</code> | 执行 storm-control get bypass-packet rma <UINT:rma_tail> state |
-| 11 | <code>storm-control set bypass-packet rma &lt;UINT:rma_tail&gt; state  ( disable &#124; enable )</code> | 执行 storm-control set bypass-packet rma <UINT:rma_tail> state  ( disable | enable ) |
+| 1 | <code>storm-control get ( broadcast &#124; multicast &#124; unknown-multicast &#124; unknown-unicast ) alternated</code> | Runs storm-control get ( broadcast | multicast | unknown-multicast | unknown-unicast ) alternated |
+| 2 | <code>storm-control set ( broadcast &#124; multicast &#124; unknown-multicast &#124; unknown-unicast ) alternated ( disabled &#124; arp-storm &#124; dhcp-storm &#124; igmp-mld-storm )</code> | Runs storm-control set ( broadcast | multicast | unknown-multicast | unknown-unicast ) alternated ( disabled | arp-storm | dhcp-storm | igmp-mld-storm ) |
+| 3 | <code>storm-control get ( broadcast &#124; multicast &#124; unknown-multicast &#124; unknown-unicast &#124; arp-storm &#124; dhcp-storm &#124; igmp-mld-storm )</code> | Runs storm-control get ( broadcast | multicast | unknown-multicast | unknown-unicast | arp-storm | dhcp-storm | igmp-mld-storm ) |
+| 4 | <code>storm-control set ( broadcast &#124; multicast &#124; unknown-multicast &#124; unknown-unicast &#124; arp-storm &#124; dhcp-storm &#124; igmp-mld-storm ) state ( disable &#124; enable )</code> | Runs storm-control set ( broadcast | multicast | unknown-multicast | unknown-unicast | arp-storm | dhcp-storm | igmp-mld-storm ) state ( disable | enable ) |
+| 5 | <code>storm-control get ( broadcast &#124; multicast &#124; unknown-multicast &#124; unknown-unicast &#124; arp-storm &#124; dhcp-storm &#124; igmp-mld-storm ) port ( &lt;PORT_LIST:ports&gt; &#124; all )</code> | Runs storm-control get ( broadcast | multicast | unknown-multicast | unknown-unicast | arp-storm | dhcp-storm | igmp-mld-storm ) port ( <PORT_LIST:ports> | all ) |
+| 6 | <code>storm-control set ( broadcast &#124; multicast &#124; unknown-multicast &#124; unknown-unicast &#124; arp-storm &#124; dhcp-storm &#124; igmp-mld-storm ) port ( &lt;PORT_LIST:ports&gt; &#124; all ) state ( disable &#124; enable )</code> | Runs storm-control set ( broadcast | multicast | unknown-multicast | unknown-unicast | arp-storm | dhcp-storm | igmp-mld-storm ) port ( <PORT_LIST:ports> | all ) state ( disable | enable ) |
+| 7 | <code>storm-control set ( broadcast &#124; multicast &#124; unknown-multicast &#124; unknown-unicast &#124; arp-storm &#124; dhcp-storm &#124; igmp-mld-storm ) port ( &lt;PORT_LIST:ports&gt; &#124; all ) meter &lt;UINT:index&gt;</code> | Runs storm-control set ( broadcast | multicast | unknown-multicast | unknown-unicast | arp-storm | dhcp-storm | igmp-mld-storm ) port ( <PORT_LIST:ports> | all ) meter <UINT:index> |
+| 8 | <code>storm-control get bypass-packet ( igmp &#124; cdp &#124; csstp ) state</code> | Runs storm-control get bypass-packet ( igmp | cdp | csstp ) state |
+| 9 | <code>storm-control set bypass-packet ( igmp &#124; cdp &#124; csstp ) state ( disable &#124; enable )</code> | Runs storm-control set bypass-packet ( igmp | cdp | csstp ) state ( disable | enable ) |
+| 10 | <code>storm-control get bypass-packet rma &lt;UINT:rma_tail&gt; state</code> | Runs storm-control get bypass-packet rma <UINT:rma_tail> state |
+| 11 | <code>storm-control set bypass-packet rma &lt;UINT:rma_tail&gt; state  ( disable &#124; enable )</code> | Runs storm-control set bypass-packet rma <UINT:rma_tail> state  ( disable | enable ) |
 
-## mirror（5 条）
+## mirror(5 commands)
 
 Port mirroring: copy ingress/egress traffic of ports to a monitor port.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>mirror init</code> | init configuration |
 | 2 | <code>mirror dump</code> | dump configuration |
@@ -1291,34 +1310,34 @@ Port mirroring: copy ingress/egress traffic of ports to a monitor port.
 | 4 | <code>mirror get egress-mode</code> | query egress |
 | 5 | <code>mirror set mirroring-port &lt;UINT:port&gt; mirrored-port ( &lt;PORT_LIST:ports&gt; &#124; none ) { rx-mirror } { tx-mirror }</code> | set mirror (port, ports) |
 
-示例：
+Examples:
 
 ```
 mirror set state enable
 mirror set source port 1 direction ingress
 ```
 
-## stp（3 条）
+## stp(3 commands)
 
 Spanning tree: per-port STP state (forwarding/blocking).
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>stp init</code> | init configuration |
 | 2 | <code>stp get stp-table instance &lt;UINT:instance&gt; port ( &lt;PORT_LIST:ports&gt; &#124; all ) state</code> | query table (instance, ports) |
 | 3 | <code>stp set stp-table instance &lt;UINT:instance&gt; port ( &lt;PORT_LIST:ports&gt; &#124; all ) state ( blocking &#124; disable &#124; forwarding &#124; learning )</code> | set table (instance, ports) |
 
-示例：
+Examples:
 
 ```
 stp set port 1 state forwarding
 ```
 
-## trunk（15 条）
+## trunk(15 commands)
 
 Trunking: member ports and load-balancing mode.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>trunk init</code> | init configuration |
 | 2 | <code>trunk dump</code> | dump configuration |
@@ -1336,17 +1355,17 @@ Trunking: member ports and load-balancing mode.
 | 14 | <code>trunk get traffic-separation flooding state</code> | query configuration |
 | 15 | <code>trunk set traffic-separation flooding state ( disable &#124; enable )</code> | set configuration |
 
-示例：
+Examples:
 
 ```
 trunk set port 2,3,4 state enable
 ```
 
-## igmp（18 条）
+## igmp(18 commands)
 
 IGMP/MLD snooping: membership, fast leave, query parameters.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>igmp get ip-mcast-lookup-mode</code> | query IP multicast entry |
 | 2 | <code>igmp set ip-mcast-lookup-mode ( dip-and-sip &#124; dip-only )</code> | set IP multicast entry |
@@ -1367,11 +1386,11 @@ IGMP/MLD snooping: membership, fast leave, query parameters.
 | 17 | <code>igmp set igmp-mld priority &lt;UINT:priority&gt;</code> | set IGMP (priority) |
 | 18 | <code>igmp get igmp-mld priority</code> | query IGMP |
 
-## dot1x（16 条）
+## dot1x(16 commands)
 
 802.1X: port authentication state and guest VLAN.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>dot1x init</code> | init configuration |
 | 2 | <code>dot1x get guest-vlan</code> | query VLAN |
@@ -1390,31 +1409,31 @@ IGMP/MLD snooping: membership, fast leave, query parameters.
 | 15 | <code>dot1x set unauth-packet port ( &lt;PORT_LIST:ports&gt; &#124; all ) action ( drop &#124; guest-vlan &#124; trap-to-cpu )</code> | set action (ports) |
 | 16 | <code>dot1x get unauth-packet port ( &lt;PORT_LIST:ports&gt; &#124; all ) action</code> | query action (ports) |
 
-## sec（13 条）
+## sec(13 commands)
 
 Security: MAC limits, port security, illegal frame handling.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
-| 1 | <code>security init</code> | 执行 security init |
-| 2 | <code>security set attack-prevent port ( &lt;PORT_LIST:port&gt; &#124; all ) state ( disable &#124; enable )</code> | 执行 security set attack-prevent port ( <PORT_LIST:port> | all ) state ( disable | enable ) |
-| 3 | <code>security get attack-prevent port ( &lt;PORT_LIST:port&gt; &#124; all ) state</code> | 执行 security get attack-prevent port ( <PORT_LIST:port> | all ) state |
-| 4 | <code>security get attack-prevent ( daeqsa-deny &#124; land-deny &#124; blat-deny &#124; synfin-deny &#124; xma-deny &#124; nullscan-deny &#124; tcphdr-min-check &#124; syn-sportl1024-deny ) action</code> | 执行 security get attack-prevent ( daeqsa-deny | land-deny | blat-deny | synfin-deny | xma-deny | nullscan-deny | tcphdr-min-check | syn-sportl1024-deny ) action |
-| 5 | <code>security set attack-prevent ( daeqsa-deny &#124; land-deny &#124; blat-deny &#124; synfin-deny &#124; xma-deny &#124; nullscan-deny &#124; tcphdr-min-check &#124; syn-sportl1024-deny ) action ( forward &#124; drop &#124; trap-to-cpu )</code> | 执行 security set attack-prevent ( daeqsa-deny | land-deny | blat-deny | synfin-deny | xma-deny | nullscan-deny | tcphdr-min-check | syn-sportl1024-deny ) action ( forward | drop | trap-to-cpu ) |
-| 6 | <code>security get attack-prevent ( syn-flood &#124; fin-flood &#124; icmp-flood ) action</code> | 执行 security get attack-prevent ( syn-flood | fin-flood | icmp-flood ) action |
-| 7 | <code>security set attack-prevent ( syn-flood &#124; fin-flood &#124; icmp-flood ) action ( forward &#124; drop &#124; trap-to-cpu )</code> | 执行 security set attack-prevent ( syn-flood | fin-flood | icmp-flood ) action ( forward | drop | trap-to-cpu ) |
-| 8 | <code>security get attack-prevent ( syn-flood &#124; fin-flood &#124; icmp-flood ) threshold</code> | 执行 security get attack-prevent ( syn-flood | fin-flood | icmp-flood ) threshold |
-| 9 | <code>security set attack-prevent ( syn-flood &#124; fin-flood &#124; icmp-flood ) threshold &lt;UINT:threshold&gt;</code> | 执行 security set attack-prevent ( syn-flood | fin-flood | icmp-flood ) threshold <UINT:threshold> |
-| 10 | <code>security get attack-prevent ( syn-flood &#124; fin-flood &#124; icmp-flood ) unit</code> | 执行 security get attack-prevent ( syn-flood | fin-flood | icmp-flood ) unit |
-| 11 | <code>security set attack-prevent ( syn-flood &#124; fin-flood &#124; icmp-flood ) unit &lt;UINT:unit&gt;</code> | 执行 security set attack-prevent ( syn-flood | fin-flood | icmp-flood ) unit <UINT:unit> |
-| 12 | <code>security get attack-prevent ( tcp-frag-off-min-check &#124; icmp-frag-pkts-deny &#124; pod-deny &#124; udp-bomb &#124; syn-with-data ) action</code> | 执行 security get attack-prevent ( tcp-frag-off-min-check | icmp-frag-pkts-deny | pod-deny | udp-bomb | syn-with-data ) action |
-| 13 | <code>security set attack-prevent ( tcp-frag-off-min-check &#124; icmp-frag-pkts-deny &#124; pod-deny &#124; udp-bomb &#124; syn-with-data ) action ( forward &#124; drop &#124; trap-to-cpu )</code> | 执行 security set attack-prevent ( tcp-frag-off-min-check | icmp-frag-pkts-deny | pod-deny | udp-bomb | syn-with-data ) action ( forward | drop | trap-to-cpu ) |
+| 1 | <code>security init</code> | Runs security init |
+| 2 | <code>security set attack-prevent port ( &lt;PORT_LIST:port&gt; &#124; all ) state ( disable &#124; enable )</code> | Runs security set attack-prevent port ( <PORT_LIST:port> | all ) state ( disable | enable ) |
+| 3 | <code>security get attack-prevent port ( &lt;PORT_LIST:port&gt; &#124; all ) state</code> | Runs security get attack-prevent port ( <PORT_LIST:port> | all ) state |
+| 4 | <code>security get attack-prevent ( daeqsa-deny &#124; land-deny &#124; blat-deny &#124; synfin-deny &#124; xma-deny &#124; nullscan-deny &#124; tcphdr-min-check &#124; syn-sportl1024-deny ) action</code> | Runs security get attack-prevent ( daeqsa-deny | land-deny | blat-deny | synfin-deny | xma-deny | nullscan-deny | tcphdr-min-check | syn-sportl1024-deny ) action |
+| 5 | <code>security set attack-prevent ( daeqsa-deny &#124; land-deny &#124; blat-deny &#124; synfin-deny &#124; xma-deny &#124; nullscan-deny &#124; tcphdr-min-check &#124; syn-sportl1024-deny ) action ( forward &#124; drop &#124; trap-to-cpu )</code> | Runs security set attack-prevent ( daeqsa-deny | land-deny | blat-deny | synfin-deny | xma-deny | nullscan-deny | tcphdr-min-check | syn-sportl1024-deny ) action ( forward | drop | trap-to-cpu ) |
+| 6 | <code>security get attack-prevent ( syn-flood &#124; fin-flood &#124; icmp-flood ) action</code> | Runs security get attack-prevent ( syn-flood | fin-flood | icmp-flood ) action |
+| 7 | <code>security set attack-prevent ( syn-flood &#124; fin-flood &#124; icmp-flood ) action ( forward &#124; drop &#124; trap-to-cpu )</code> | Runs security set attack-prevent ( syn-flood | fin-flood | icmp-flood ) action ( forward | drop | trap-to-cpu ) |
+| 8 | <code>security get attack-prevent ( syn-flood &#124; fin-flood &#124; icmp-flood ) threshold</code> | Runs security get attack-prevent ( syn-flood | fin-flood | icmp-flood ) threshold |
+| 9 | <code>security set attack-prevent ( syn-flood &#124; fin-flood &#124; icmp-flood ) threshold &lt;UINT:threshold&gt;</code> | Runs security set attack-prevent ( syn-flood | fin-flood | icmp-flood ) threshold <UINT:threshold> |
+| 10 | <code>security get attack-prevent ( syn-flood &#124; fin-flood &#124; icmp-flood ) unit</code> | Runs security get attack-prevent ( syn-flood | fin-flood | icmp-flood ) unit |
+| 11 | <code>security set attack-prevent ( syn-flood &#124; fin-flood &#124; icmp-flood ) unit &lt;UINT:unit&gt;</code> | Runs security set attack-prevent ( syn-flood | fin-flood | icmp-flood ) unit <UINT:unit> |
+| 12 | <code>security get attack-prevent ( tcp-frag-off-min-check &#124; icmp-frag-pkts-deny &#124; pod-deny &#124; udp-bomb &#124; syn-with-data ) action</code> | Runs security get attack-prevent ( tcp-frag-off-min-check | icmp-frag-pkts-deny | pod-deny | udp-bomb | syn-with-data ) action |
+| 13 | <code>security set attack-prevent ( tcp-frag-off-min-check &#124; icmp-frag-pkts-deny &#124; pod-deny &#124; udp-bomb &#124; syn-with-data ) action ( forward &#124; drop &#124; trap-to-cpu )</code> | Runs security set attack-prevent ( tcp-frag-off-min-check | icmp-frag-pkts-deny | pod-deny | udp-bomb | syn-with-data ) action ( forward | drop | trap-to-cpu ) |
 
-## rldp（28 条）
+## rldp(28 commands)
 
 RLDP: loop detection and per-port action.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>rldp init</code> | init configuration |
 | 2 | <code>rldp set state ( disable &#124; enable )</code> | set configuration |
@@ -1442,14 +1461,14 @@ RLDP: loop detection and per-port action.
 | 24 | <code>rldp set port ( &lt;PORT_LIST:port&gt; &#124; all ) control-state ( none-looping &#124; looping )</code> | set port (port) |
 | 25 | <code>rldp get port ( &lt;PORT_LIST:port&gt; &#124; all ) control-state</code> | query port (port) |
 | 26 | <code>rldp get port ( &lt;PORT_LIST:port&gt; &#124; all ) looped-port-id</code> | query port (port) |
-| 27 | <code>rlpp set trap state ( disable &#124; enable )</code> | 执行 rlpp set trap state ( disable | enable ) |
-| 28 | <code>rlpp get trap state</code> | 执行 rlpp get trap state |
+| 27 | <code>rlpp set trap state ( disable &#124; enable )</code> | Runs rlpp set trap state ( disable | enable ) |
+| 28 | <code>rlpp get trap state</code> | Runs rlpp get trap state |
 
-## auto_fallback（19 条）
+## auto_fallback(19 commands)
 
 Auto fallback: downshift or reset a port when error counters exceed thresholds.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>auto-fallback get ignore-timeout state</code> | query time |
 | 2 | <code>auto-fallback set ignore-timeout state ( disable &#124; enable )</code> | set time |
@@ -1471,11 +1490,11 @@ Auto fallback: downshift or reset a port when error counters exceed thresholds.
 | 18 | <code>auto-fallback set timer &lt;UINT:timer&gt;</code> | set time (timer) |
 | 19 | <code>auto-fallback get timer</code> | query time |
 
-## counter（33 条）
+## counter(33 commands)
 
 MIB counters: per-port RMON/IF-MIB counters, reset and count mode.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>mib init</code> | init configuration |
 | 2 | <code>mib dump counter dot1dTpLearnedEntryDiscards</code> | dump configuration |
@@ -1511,18 +1530,18 @@ MIB counters: per-port RMON/IF-MIB counters, reset and count mode.
 | 32 | <code>mib get host entry &lt;UINT:index&gt; mac-address</code> | query MAC address (index) |
 | 33 | <code>mib set host entry &lt;UINT:index&gt; mac-address &lt;MACADDR:mac&gt;</code> | set MAC address (index, mac) |
 
-示例：
+Examples:
 
 ```
 mib dump counter port 1
 mib reset counter port 1
 ```
 
-## cpu（13 条）
+## cpu(13 commands)
 
 CPU port: aware ports, CPU tag format, trap tagging.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>cpu init</code> | init configuration |
 | 2 | <code>cpu set aware-port ( &lt;PORT_LIST:ports&gt; &#124; all &#124; none )</code> | set aware port (ports) |
@@ -1538,18 +1557,18 @@ CPU port: aware ports, CPU tag format, trap tagging.
 | 12 | <code>cpu set tag-aware port ( &lt;PORT_LIST:ports&gt; &#124; all ) state ( disable &#124; enable )</code> | set tag aware (ports) |
 | 13 | <code>cpu get tag-aware port ( &lt;PORT_LIST:ports&gt; &#124; all ) state</code> | query tag aware (ports) |
 
-示例：
+Examples:
 
 ```
 cpu get aware-port
 cpu set tag-format apollo
 ```
 
-## trap（19 条）
+## trap(19 commands)
 
 Traps to CPU: per-protocol trap enable and priority.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>trap init</code> | init configuration |
 | 2 | <code>trap set ( cdp &#124; csstp ) action ( drop &#124; forward &#124; forward-exclude-cpu &#124; trap-to-cpu )</code> | set action |
@@ -1571,11 +1590,11 @@ Traps to CPU: per-protocol trap enable and priority.
 | 18 | <code>trap set hash inic select &lt;UINT:value&gt;</code> | set configuration (value) |
 | 19 | <code>trap get hash inic select</code> | query configuration |
 
-## led（20 条）
+## led(20 commands)
 
 LED: per-port LED definition and blink mode.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>led init</code> | init configuration |
 | 2 | <code>led set mode ( serial &#124; parallel )</code> | set mode |
@@ -1598,30 +1617,30 @@ LED: per-port LED definition and blink mode.
 | 19 | <code>led set group &lt;UINT:index&gt; parallel ( active-high &#124; active-low )</code> | set configuration (index) |
 | 20 | <code>led get group &lt;UINT:index&gt; parallel</code> | query configuration (index) |
 
-## intr（12 条）
+## intr(12 commands)
 
 Interrupts: inspect and enable switch interrupt sources.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
-| 1 | <code>interrupt init</code> | 执行 interrupt init |
-| 2 | <code>interrupt get status ( speed-change &#124; link-up &#124; link-down &#124; gphy ) detail</code> | 执行 interrupt get status ( speed-change | link-up | link-down | gphy ) detail |
-| 3 | <code>interrupt clear status ( speed-change &#124; link-up &#124; link-down &#124; gphy ) detail</code> | 执行 interrupt clear status ( speed-change | link-up | link-down | gphy ) detail |
-| 4 | <code>interrupt set mask ( all &#124; link-change &#124; meter-exceed &#124; learn-over &#124; speed-change &#124; special-congestion &#124; loop-detection &#124; cable-diag &#124; acl &#124; gphy &#124; serdes &#124; gpon &#124; epon &#124; ptp &#124; dying-gasp &#124; thermal &#124; adc &#124; eeprom110to118 &#124; eeprom128to247 &#124; pktbuffer-error &#124; debug &#124; smart-card &#124; switch-error &#124; sfp &#124; fb-event &#124; tod &#124; tod-update ) state ( disable &#124; enable )</code> | 执行 interrupt set mask ( all | link-change | meter-exceed | learn-over | speed-change | special-congestion | loop-detection | cable-diag | acl | gphy | serdes | gpon | epon | ptp | dying-gasp | thermal | adc | eeprom110to118 | eeprom128to247 | pktbuffer-error | debug | smart-card | switch-error | sfp | fb-event | tod | tod-update ) state ( disable | enable ) |
-| 5 | <code>interrupt get mask ( all &#124; link-change &#124; meter-exceed &#124; learn-over &#124; speed-change &#124; special-congestion &#124; loop-detection &#124; cable-diag &#124; acl &#124; gphy &#124; serdes &#124; gpon &#124; epon &#124; ptp &#124; dying-gasp &#124; thermal &#124; adc &#124; eeprom110to118 &#124; eeprom128to247 &#124; pktbuffer-error &#124; debug &#124; smart-card &#124; switch-error &#124; sfp &#124; fb-event &#124; tod &#124; tod-update ) state</code> | 执行 interrupt get mask ( all | link-change | meter-exceed | learn-over | speed-change | special-congestion | loop-detection | cable-diag | acl | gphy | serdes | gpon | epon | ptp | dying-gasp | thermal | adc | eeprom110to118 | eeprom128to247 | pktbuffer-error | debug | smart-card | switch-error | sfp | fb-event | tod | tod-update ) state |
-| 6 | <code>interrupt get status ( all &#124; link-change &#124; meter-exceed &#124; learn-over &#124; speed-change &#124; special-congestion &#124; loop-detection &#124; cable-diag &#124; acl &#124; gphy &#124; serdes &#124; gpon &#124; epon &#124; ptp &#124; dying-gasp &#124; thermal &#124; adc &#124; eeprom110to118 &#124; eeprom128to247 &#124; pktbuffer-error &#124; debug &#124; smart-card &#124; switch-error &#124; sfp &#124; fb-event &#124; tod &#124; tod-update )</code> | 执行 interrupt get status ( all | link-change | meter-exceed | learn-over | speed-change | special-congestion | loop-detection | cable-diag | acl | gphy | serdes | gpon | epon | ptp | dying-gasp | thermal | adc | eeprom110to118 | eeprom128to247 | pktbuffer-error | debug | smart-card | switch-error | sfp | fb-event | tod | tod-update ) |
-| 7 | <code>interrupt clear status ( all &#124; link-change &#124; meter-exceed &#124; learn-over &#124; speed-change &#124; special-congestion &#124; loop-detection &#124; cable-diag &#124; acl &#124; gphy &#124; serdes &#124; gpon &#124; epon &#124; ptp &#124; dying-gasp &#124; thermal &#124; adc &#124; eeprom110to118 &#124; eeprom128to247 &#124; pktbuffer-error &#124; debug &#124; smart-card &#124; switch-error &#124; sfp &#124; fb-event &#124; tod &#124; tod-update )</code> | 执行 interrupt clear status ( all | link-change | meter-exceed | learn-over | speed-change | special-congestion | loop-detection | cable-diag | acl | gphy | serdes | gpon | epon | ptp | dying-gasp | thermal | adc | eeprom110to118 | eeprom128to247 | pktbuffer-error | debug | smart-card | switch-error | sfp | fb-event | tod | tod-update ) |
-| 8 | <code>interrupt set polarity ( high &#124; low )</code> | 执行 interrupt set polarity ( high | low ) |
-| 9 | <code>interrupt get polarity</code> | 执行 interrupt get polarity |
-| 10 | <code>interrupt set isr ( meter-exceed &#124; learn-over &#124; speed-change &#124; special-congestion &#124; thermal &#124; debug &#124; ptp &#124; switch-error &#124; tod &#124; gphy &#124; tod-update ) state ( disable &#124; enable )</code> | 执行 interrupt set isr ( meter-exceed | learn-over | speed-change | special-congestion | thermal | debug | ptp | switch-error | tod | gphy | tod-update ) state ( disable | enable ) |
-| 11 | <code>interrupt get isr ( meter-exceed &#124; learn-over &#124; speed-change &#124; special-congestion &#124; thermal &#124; debug &#124; ptp &#124; switch-error &#124; tod &#124; gphy &#124; tod-update &#124; all ) state</code> | 执行 interrupt get isr ( meter-exceed | learn-over | speed-change | special-congestion | thermal | debug | ptp | switch-error | tod | gphy | tod-update | all ) state |
-| 12 | <code>interrupt dump isr ( link-change &#124; meter-exceed &#124; learn-over  &#124; speed-change &#124; special-congestion &#124; dying-gasp &#124; thermal &#124; debug &#124; ptp &#124; switch-error &#124; tod &#124; gphy &#124; tod-update &#124; all ) counter</code> | 执行 interrupt dump isr ( link-change | meter-exceed | learn-over  | speed-change | special-congestion | dying-gasp | thermal | debug | ptp | switch-error | tod | gphy | tod-update | all ) counter |
+| 1 | <code>interrupt init</code> | Runs interrupt init |
+| 2 | <code>interrupt get status ( speed-change &#124; link-up &#124; link-down &#124; gphy ) detail</code> | Runs interrupt get status ( speed-change | link-up | link-down | gphy ) detail |
+| 3 | <code>interrupt clear status ( speed-change &#124; link-up &#124; link-down &#124; gphy ) detail</code> | Runs interrupt clear status ( speed-change | link-up | link-down | gphy ) detail |
+| 4 | <code>interrupt set mask ( all &#124; link-change &#124; meter-exceed &#124; learn-over &#124; speed-change &#124; special-congestion &#124; loop-detection &#124; cable-diag &#124; acl &#124; gphy &#124; serdes &#124; gpon &#124; epon &#124; ptp &#124; dying-gasp &#124; thermal &#124; adc &#124; eeprom110to118 &#124; eeprom128to247 &#124; pktbuffer-error &#124; debug &#124; smart-card &#124; switch-error &#124; sfp &#124; fb-event &#124; tod &#124; tod-update ) state ( disable &#124; enable )</code> | Runs interrupt set mask ( all | link-change | meter-exceed | learn-over | speed-change | special-congestion | loop-detection | cable-diag | acl | gphy | serdes | gpon | epon | ptp | dying-gasp | thermal | adc | eeprom110to118 | eeprom128to247 | pktbuffer-error | debug | smart-card | switch-error | sfp | fb-event | tod | tod-update ) state ( disable | enable ) |
+| 5 | <code>interrupt get mask ( all &#124; link-change &#124; meter-exceed &#124; learn-over &#124; speed-change &#124; special-congestion &#124; loop-detection &#124; cable-diag &#124; acl &#124; gphy &#124; serdes &#124; gpon &#124; epon &#124; ptp &#124; dying-gasp &#124; thermal &#124; adc &#124; eeprom110to118 &#124; eeprom128to247 &#124; pktbuffer-error &#124; debug &#124; smart-card &#124; switch-error &#124; sfp &#124; fb-event &#124; tod &#124; tod-update ) state</code> | Runs interrupt get mask ( all | link-change | meter-exceed | learn-over | speed-change | special-congestion | loop-detection | cable-diag | acl | gphy | serdes | gpon | epon | ptp | dying-gasp | thermal | adc | eeprom110to118 | eeprom128to247 | pktbuffer-error | debug | smart-card | switch-error | sfp | fb-event | tod | tod-update ) state |
+| 6 | <code>interrupt get status ( all &#124; link-change &#124; meter-exceed &#124; learn-over &#124; speed-change &#124; special-congestion &#124; loop-detection &#124; cable-diag &#124; acl &#124; gphy &#124; serdes &#124; gpon &#124; epon &#124; ptp &#124; dying-gasp &#124; thermal &#124; adc &#124; eeprom110to118 &#124; eeprom128to247 &#124; pktbuffer-error &#124; debug &#124; smart-card &#124; switch-error &#124; sfp &#124; fb-event &#124; tod &#124; tod-update )</code> | Runs interrupt get status ( all | link-change | meter-exceed | learn-over | speed-change | special-congestion | loop-detection | cable-diag | acl | gphy | serdes | gpon | epon | ptp | dying-gasp | thermal | adc | eeprom110to118 | eeprom128to247 | pktbuffer-error | debug | smart-card | switch-error | sfp | fb-event | tod | tod-update ) |
+| 7 | <code>interrupt clear status ( all &#124; link-change &#124; meter-exceed &#124; learn-over &#124; speed-change &#124; special-congestion &#124; loop-detection &#124; cable-diag &#124; acl &#124; gphy &#124; serdes &#124; gpon &#124; epon &#124; ptp &#124; dying-gasp &#124; thermal &#124; adc &#124; eeprom110to118 &#124; eeprom128to247 &#124; pktbuffer-error &#124; debug &#124; smart-card &#124; switch-error &#124; sfp &#124; fb-event &#124; tod &#124; tod-update )</code> | Runs interrupt clear status ( all | link-change | meter-exceed | learn-over | speed-change | special-congestion | loop-detection | cable-diag | acl | gphy | serdes | gpon | epon | ptp | dying-gasp | thermal | adc | eeprom110to118 | eeprom128to247 | pktbuffer-error | debug | smart-card | switch-error | sfp | fb-event | tod | tod-update ) |
+| 8 | <code>interrupt set polarity ( high &#124; low )</code> | Runs interrupt set polarity ( high | low ) |
+| 9 | <code>interrupt get polarity</code> | Runs interrupt get polarity |
+| 10 | <code>interrupt set isr ( meter-exceed &#124; learn-over &#124; speed-change &#124; special-congestion &#124; thermal &#124; debug &#124; ptp &#124; switch-error &#124; tod &#124; gphy &#124; tod-update ) state ( disable &#124; enable )</code> | Runs interrupt set isr ( meter-exceed | learn-over | speed-change | special-congestion | thermal | debug | ptp | switch-error | tod | gphy | tod-update ) state ( disable | enable ) |
+| 11 | <code>interrupt get isr ( meter-exceed &#124; learn-over &#124; speed-change &#124; special-congestion &#124; thermal &#124; debug &#124; ptp &#124; switch-error &#124; tod &#124; gphy &#124; tod-update &#124; all ) state</code> | Runs interrupt get isr ( meter-exceed | learn-over | speed-change | special-congestion | thermal | debug | ptp | switch-error | tod | gphy | tod-update | all ) state |
+| 12 | <code>interrupt dump isr ( link-change &#124; meter-exceed &#124; learn-over  &#124; speed-change &#124; special-congestion &#124; dying-gasp &#124; thermal &#124; debug &#124; ptp &#124; switch-error &#124; tod &#124; gphy &#124; tod-update &#124; all ) counter</code> | Runs interrupt dump isr ( link-change | meter-exceed | learn-over  | speed-change | special-congestion | dying-gasp | thermal | debug | ptp | switch-error | tod | gphy | tod-update | all ) counter |
 
-## i2c（24 条）
+## i2c(24 commands)
 
 I2C: access external devices (EEPROM, optical module).
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>i2c init port &lt;UINT:port&gt;</code> | init port (port) |
 | 2 | <code>i2c set state port &lt;UINT:port&gt; ( enable &#124; disable )</code> | set port (on/off) (port) |
@@ -1648,17 +1667,17 @@ I2C: access external devices (EEPROM, optical module).
 | 23 | <code>i2c set addr-width port &lt;UINT:port&gt; ( 8-bit &#124; 16-bit &#124; 24-bit &#124; 32-bit )</code> | set port (port) |
 | 24 | <code>i2c get addr-width port &lt;UINT:port&gt;</code> | query port (port) |
 
-## time（27 条）
+## time(27 commands)
 
 Time: chip clock and timestamp access.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>time init</code> | init configuration |
 | 2 | <code>time get ptp ( &lt;PORT_LIST:ports&gt; &#124; all ) state</code> | query port (ports) |
 | 3 | <code>time set ptp ( &lt;PORT_LIST:ports&gt; &#124; all ) state ( enable &#124; disable )</code> | set port (on/off) (ports) |
 | 4 | <code>time get cur-time</code> | query time |
-| 5 | <code>time latch cur-time</code> | 执行 time latch cur-time |
+| 5 | <code>time latch cur-time</code> | Runs time latch cur-time |
 | 6 | <code>time get ref-time</code> | query time |
 | 7 | <code>time set ref-time ( increase &#124; decrease ) &lt;UINT64:second&gt; &lt;UINT:nanosecond&gt;</code> | set security (second, nanosecond) |
 | 8 | <code>time get frequency</code> | query configuration |
@@ -1682,11 +1701,11 @@ Time: chip clock and timestamp access.
 | 26 | <code>time set ponmode ( gpon &#124; epon ) startpoint &lt;UINT:cnt&gt; pon-tod-time &lt;UINT64:second&gt; &lt;UINT:nanosecond&gt; state ( disable &#124; enable )</code> | set mode (cnt, second, nanosecond) |
 | 27 | <code>time get free-time</code> | query time |
 
-## debug（275 条）
+## debug(275 commands)
 
 Debug plane: logs, direct register/memory/PHY access, HSB/HSD/FB headers, packet RX/TX, GPIO, Europa.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>debug batch a &lt;UINT:loop&gt;</code> | batch configuration (loop) |
 | 2 | <code>debug batch A &lt;UINT:loop&gt;</code> | batch configuration (loop) |
@@ -1715,13 +1734,13 @@ Debug plane: logs, direct register/memory/PHY access, HSB/HSD/FB headers, packet
 | 25 | <code>debug set pon-nic &lt;UINT:address&gt; &lt;UINT:value&gt;</code> | set PON NIC (address, value) |
 | 26 | <code>debug get pon-nic &lt;UINT:address&gt; { &lt;UINT:words&gt; }</code> | query PON NIC (address, words) |
 | 27 | <code>debug get table &lt;UINT:table_idx&gt; &lt;UINT:address&gt;</code> | query table (table_idx, address) |
-| 28 | <code>debug rtk-init</code> | 执行 debug rtk-init |
-| 29 | <code>debug fpga-init</code> | 执行 debug fpga-init |
+| 28 | <code>debug rtk-init</code> | Runs debug rtk-init |
+| 29 | <code>debug fpga-init</code> | Runs debug fpga-init |
 | 30 | <code>debug set phy &lt;UINT:phy_id&gt; &lt;UINT:reg_address&gt; &lt;UINT:value&gt;</code> | set configuration (phy_id, reg_address, value) |
 | 31 | <code>debug get phy &lt;UINT:phy_id&gt; &lt;UINT:reg_address&gt;</code> | query configuration (phy_id, reg_address) |
 | 32 | <code>debug set register dump ( enable &#124; disable )</code> | set register (on/off) |
 | 33 | <code>debug get version { detail }</code> | query version |
-| 34 | <code>debug register-rw-test register &lt;UINT:address&gt; data &lt;UINT:value&gt; count &lt;UINT:count&gt;</code> | 执行 debug register-rw-test register <UINT:address> data <UINT:value> count <UINT:count> |
+| 34 | <code>debug register-rw-test register &lt;UINT:address&gt; data &lt;UINT:value&gt; count &lt;UINT:count&gt;</code> | Runs debug register-rw-test register <UINT:address> data <UINT:value> count <UINT:count> |
 | 35 | <code>debug set ( dbgo_wrap_gphy &#124; dbgo_sys_gen &#124; dbgo_ctrlckt &#124; dbgo_misc &#124; dbg_rrcp_o &#124; dbg_rldp_o )</code> | set debug output |
 | 36 | <code>debug set ( dbg_led_o &#124; dbg_rtct_o &#124; dbg_mib_o &#124; dbg_phy_sts_o &#124; dbg_intrpt_o &#124; dbg_afbk_o &#124; dbg_diag_o &#124; dbgo_hwpkt &#124; dbgo_efuse )</code> | set debug output |
 | 37 | <code>debug set ( dbgo_wrap_sds &#124; dbgo_chip_clk_gen_0 &#124; dbgo_chip_clk_gen_1 &#124; dbgo_chip_clk_gen_2 &#124; dbgo_chip_rst_gen )</code> | set debug output |
@@ -1781,220 +1800,220 @@ Debug plane: logs, direct register/memory/PHY access, HSB/HSD/FB headers, packet
 | 91 | <code>debug set hsb l2tp-udp-sport &lt;UINT:sport&gt;</code> | set HSB header (sport) |
 | 92 | <code>debug get hsb l2tp-udp-sport</code> | query HSB header |
 | 93 | <code>debug test &lt;UINT:index&gt;</code> | test configuration (index) |
-| 94 | <code>debug packet rx dump { &lt;UINT:byte&gt; }</code> | 执行 debug packet rx dump { <UINT:byte> } |
-| 95 | <code>debug packet rx dump-length &lt;UINT:start&gt; { &lt;UINT:length&gt; }</code> | 执行 debug packet rx dump-length <UINT:start> { <UINT:length> } |
-| 96 | <code>debug packet rx dump-fifo { &lt;UINT:index&gt; }</code> | 执行 debug packet rx dump-fifo { <UINT:index> } |
-| 97 | <code>debug packet rx mode ( chip &#124; fpga )</code> | 执行 debug packet rx mode ( chip | fpga ) |
-| 98 | <code>debug packet rx clear</code> | 执行 debug packet rx clear |
-| 99 | <code>debug packet rx ( enable &#124; disable )</code> | 执行 debug packet rx ( enable | disable ) |
-| 100 | <code>debug packet rx gmac { &lt;UINT:num&gt; }</code> | 执行 debug packet rx gmac { <UINT:num> } |
-| 101 | <code>debug packet tx set pkt &lt;UINT:pos&gt; &lt;STRING:data&gt;</code> | 执行 debug packet tx set pkt <UINT:pos> <STRING:data> |
-| 102 | <code>debug packet tx set addr &lt;MACADDR:da&gt; &lt;MACADDR:sa&gt;</code> | 执行 debug packet tx set addr <MACADDR:da> <MACADDR:sa> |
-| 103 | <code>debug packet tx set l2payload &lt;UINT:pos&gt; &lt;STRING:payload&gt;</code> | 执行 debug packet tx set l2payload <UINT:pos> <STRING:payload> |
-| 104 | <code>debug packet tx set padding &lt;UINT:start&gt; &lt;UINT:end&gt; &lt;UINT:pkt_len&gt;</code> | 执行 debug packet tx set padding <UINT:start> <UINT:end> <UINT:pkt_len> |
-| 105 | <code>debug packet tx get preview { &lt;UINT:length&gt; }</code> | 执行 debug packet tx get preview { <UINT:length> } |
-| 106 | <code>debug packet tx clear</code> | 执行 debug packet tx clear |
-| 107 | <code>debug packet tx send { &lt;UINT:count&gt; }</code> | 执行 debug packet tx send { <UINT:count> } |
-| 108 | <code>debug packet tx send-continuously ( enable &#124; disable ) { &lt;UINT:count&gt; }</code> | 执行 debug packet tx send-continuously ( enable | disable ) { <UINT:count> } |
-| 109 | <code>debug packet tx set cputag l3cs ( enable &#124; disable )</code> | 执行 debug packet tx set cputag l3cs ( enable | disable ) |
-| 110 | <code>debug packet tx set cputag l4cs ( enable &#124; disable )</code> | 执行 debug packet tx set cputag l4cs ( enable | disable ) |
-| 111 | <code>debug packet tx set cputag keep ( enable &#124; disable )</code> | 执行 debug packet tx set cputag keep ( enable | disable ) |
-| 112 | <code>debug packet tx set cputag learning ( enable &#124; disable )</code> | 执行 debug packet tx set cputag learning ( enable | disable ) |
-| 113 | <code>debug packet tx set cputag l2br ( enable &#124; disable )</code> | 执行 debug packet tx set cputag l2br ( enable | disable ) |
-| 114 | <code>debug packet tx set cputag sendback ( enable &#124; disable )</code> | 执行 debug packet tx set cputag sendback ( enable | disable ) |
-| 115 | <code>debug packet tx set cputag l34keep ( enable &#124; disable )</code> | 执行 debug packet tx set cputag l34keep ( enable | disable ) |
-| 116 | <code>debug packet tx set cputag efid ( enable &#124; disable ) &lt;UINT:efid&gt;</code> | 执行 debug packet tx set cputag efid ( enable | disable ) <UINT:efid> |
-| 117 | <code>debug packet tx set cputag prisel ( enable &#124; disable ) &lt;UINT:priority&gt;</code> | 执行 debug packet tx set cputag prisel ( enable | disable ) <UINT:priority> |
-| 118 | <code>debug packet tx set cputag vsel ( enable &#124; disable )</code> | 执行 debug packet tx set cputag vsel ( enable | disable ) |
-| 119 | <code>debug packet tx set cputag txmask_vidx &lt;UINT:value&gt;</code> | 执行 debug packet tx set cputag txmask_vidx <UINT:value> |
-| 120 | <code>debug packet tx set cputag psel ( enable &#124; disable ) &lt;UINT:streamid&gt;</code> | 执行 debug packet tx set cputag psel ( enable | disable ) <UINT:streamid> |
-| 121 | <code>debug packet tx set cputag pppoeact ( intact &#124; addhdr &#124; removehdr &#124; remarking ) &lt;UINT:index&gt;</code> | 执行 debug packet tx set cputag pppoeact ( intact | addhdr | removehdr | remarking ) <UINT:index> |
-| 122 | <code>debug packet tx set cputag extspa &lt;UINT:port&gt;</code> | 执行 debug packet tx set cputag extspa <UINT:port> |
-| 123 | <code>debug packet tx set cputag gmac &lt;UINT:num&gt;</code> | 执行 debug packet tx set cputag gmac <UINT:num> |
-| 124 | <code>debug packet tx set cputag clear</code> | 执行 debug packet tx set cputag clear |
-| 125 | <code>debug packet tx get cputag</code> | 执行 debug packet tx get cputag |
-| 126 | <code>debug packet tx set tx-cmd ipcs ( enable &#124; disable )</code> | 执行 debug packet tx set tx-cmd ipcs ( enable | disable ) |
-| 127 | <code>debug packet tx set tx-cmd l4cs ( enable &#124; disable )</code> | 执行 debug packet tx set tx-cmd l4cs ( enable | disable ) |
-| 128 | <code>debug packet tx set tx-cmd vlan &lt;UINT:vid&gt; &lt;UINT:priority&gt; &lt;UINT:cfi&gt;</code> | 执行 debug packet tx set tx-cmd vlan <UINT:vid> <UINT:priority> <UINT:cfi> |
-| 129 | <code>debug packet tx set tx-cmd clear</code> | 执行 debug packet tx set tx-cmd clear |
-| 130 | <code>debug packet tx get tx-cmd</code> | 执行 debug packet tx get tx-cmd |
-| 131 | <code>debug packet tx set lso-param lenfix-en ( enable &#124; disable )</code> | 执行 debug packet tx set lso-param lenfix-en ( enable | disable ) |
-| 132 | <code>debug packet tx set lso-param bypass-en ( enable &#124; disable )</code> | 执行 debug packet tx set lso-param bypass-en ( enable | disable ) |
-| 133 | <code>debug packet tx set lso-param udp-en ( enable &#124; disable )</code> | 执行 debug packet tx set lso-param udp-en ( enable | disable ) |
-| 134 | <code>debug packet tx set lso-param tcp-en ( enable &#124; disable )</code> | 执行 debug packet tx set lso-param tcp-en ( enable | disable ) |
-| 135 | <code>debug packet tx set lso-param ipv6-en ( enable &#124; disable )</code> | 执行 debug packet tx set lso-param ipv6-en ( enable | disable ) |
-| 136 | <code>debug packet tx set lso-param ipv4-en ( enable &#124; disable )</code> | 执行 debug packet tx set lso-param ipv4-en ( enable | disable ) |
-| 137 | <code>debug packet tx set lso-param segment-en ( enable &#124; disable )</code> | 执行 debug packet tx set lso-param segment-en ( enable | disable ) |
-| 138 | <code>debug packet tx set lso-param unknow-tag-en ( enable &#124; disable )</code> | 执行 debug packet tx set lso-param unknow-tag-en ( enable | disable ) |
-| 139 | <code>debug packet tx set lso-param segment-size &lt;UINT:segment_size&gt;</code> | 执行 debug packet tx set lso-param segment-size <UINT:segment_size> |
-| 140 | <code>debug packet tx set lso-param packet_size &lt;UINT:packet_size&gt;</code> | 执行 debug packet tx set lso-param packet_size <UINT:packet_size> |
-| 141 | <code>debug packet tx clear lso-param</code> | 执行 debug packet tx clear lso-param |
-| 142 | <code>debug packet tx get lso-param</code> | 执行 debug packet tx get lso-param |
-| 143 | <code>debug packet tx set header-a cmd-asel &lt;UINT:cmd_asel&gt;</code> | 执行 debug packet tx set header-a cmd-asel <UINT:cmd_asel> |
-| 144 | <code>debug packet tx set header-a cmd-op &lt;UINT:cmd_op&gt;</code> | 执行 debug packet tx set header-a cmd-op <UINT:cmd_op> |
-| 145 | <code>debug packet tx set header-a cmd-mode &lt;UINT:cmd_mode&gt;</code> | 执行 debug packet tx set header-a cmd-mode <UINT:cmd_mode> |
-| 146 | <code>debug packet tx set header-a ptp-type &lt;UINT:ptp_type&gt;</code> | 执行 debug packet tx set header-a ptp-type <UINT:ptp_type> |
-| 147 | <code>debug packet tx set header-a cmd-offset &lt;UINT:cmd_offset&gt;</code> | 执行 debug packet tx set header-a cmd-offset <UINT:cmd_offset> |
-| 148 | <code>debug packet tx set header-a udp_cksum_offset &lt;UINT:udp_cksum_offset&gt;</code> | 执行 debug packet tx set header-a udp_cksum_offset <UINT:udp_cksum_offset> |
-| 149 | <code>debug packet tx set header-a cpu-flag &lt;UINT:cpu_flag&gt;</code> | 执行 debug packet tx set header-a cpu-flag <UINT:cpu_flag> |
-| 150 | <code>debug packet tx set header-a deep-q &lt;UINT:deep_q&gt;</code> | 执行 debug packet tx set header-a deep-q <UINT:deep_q> |
-| 151 | <code>debug packet tx set header-a pol-grp-id &lt;UINT:pol_grp_id&gt;</code> | 执行 debug packet tx set header-a pol-grp-id <UINT:pol_grp_id> |
-| 152 | <code>debug packet tx set header-a pol-id &lt;UINT:pol_id&gt;</code> | 执行 debug packet tx set header-a pol-id <UINT:pol_id> |
-| 153 | <code>debug packet tx set header-a pol-en ( enable &#124; disable )</code> | 执行 debug packet tx set header-a pol-en ( enable | disable ) |
-| 154 | <code>debug packet tx set header-a mark &lt;UINT:mark&gt;</code> | 执行 debug packet tx set header-a mark <UINT:mark> |
-| 155 | <code>debug packet tx set header-a mirror &lt;UINT:mirror&gt;</code> | 执行 debug packet tx set header-a mirror <UINT:mirror> |
-| 156 | <code>debug packet tx set header-a no-drop ( enable &#124; disable )</code> | 执行 debug packet tx set header-a no-drop ( enable | disable ) |
-| 157 | <code>debug packet tx set header-a rx-pkt-type &lt;UINT:rx_pkt_type&gt;</code> | 执行 debug packet tx set header-a rx-pkt-type <UINT:rx_pkt_type> |
-| 158 | <code>debug packet tx set header-a drop-code &lt;UINT:drop_code&gt;</code> | 执行 debug packet tx set header-a drop-code <UINT:drop_code> |
-| 159 | <code>debug packet tx set header-a mcgid &lt;UINT:mcgid&gt;</code> | 执行 debug packet tx set header-a mcgid <UINT:mcgid> |
-| 160 | <code>debug packet tx set header-a hdr-type &lt;UINT:hdr_type&gt;</code> | 执行 debug packet tx set header-a hdr-type <UINT:hdr_type> |
-| 161 | <code>debug packet tx set header-a fe-bypass &lt;UINT:fe_bypass&gt;</code> | 执行 debug packet tx set header-a fe-bypass <UINT:fe_bypass> |
-| 162 | <code>debug packet tx set header-a pkt_size &lt;UINT:pkt_size&gt;</code> | 执行 debug packet tx set header-a pkt_size <UINT:pkt_size> |
-| 163 | <code>debug packet tx set header-a ldpid &lt;UINT:ldpid&gt;</code> | 执行 debug packet tx set header-a ldpid <UINT:ldpid> |
-| 164 | <code>debug packet tx set header-a lspid &lt;UINT:lspid&gt;</code> | 执行 debug packet tx set header-a lspid <UINT:lspid> |
-| 165 | <code>debug packet tx set header-a cos &lt;UINT:cos&gt;</code> | 执行 debug packet tx set header-a cos <UINT:cos> |
-| 166 | <code>debug packet tx clear header-a</code> | 执行 debug packet tx clear header-a |
-| 167 | <code>debug packet tx get header-a</code> | 执行 debug packet tx get header-a |
-| 168 | <code>debug classf get hit-entry</code> | 执行 debug classf get hit-entry |
-| 169 | <code>debug gpio init</code> | 执行 debug gpio init |
-| 170 | <code>debug gpio set pin &lt;UINT:gpioId&gt; state ( enable &#124; disable )</code> | 执行 debug gpio set pin <UINT:gpioId> state ( enable | disable ) |
-| 171 | <code>debug gpio get pin &lt;UINT:gpioId&gt; state</code> | 执行 debug gpio get pin <UINT:gpioId> state |
-| 172 | <code>debug gpio set pin &lt;UINT:gpioId&gt; mode ( input &#124; output )</code> | 执行 debug gpio set pin <UINT:gpioId> mode ( input | output ) |
-| 173 | <code>debug gpio get pin &lt;UINT:gpioId&gt; mode</code> | 执行 debug gpio get pin <UINT:gpioId> mode |
-| 174 | <code>debug gpio set pin &lt;UINT:gpioId&gt; databit &lt;UINT:value&gt;</code> | 执行 debug gpio set pin <UINT:gpioId> databit <UINT:value> |
-| 175 | <code>debug gpio get pin &lt;UINT:gpioId&gt; databit</code> | 执行 debug gpio get pin <UINT:gpioId> databit |
-| 176 | <code>debug reboot soc</code> | 执行 debug reboot soc |
-| 177 | <code>debug gpio set intr &lt;UINT:gpioId&gt; mode ( falling_edge &#124; rising_edge &#124; both_edge &#124; disable )</code> | 执行 debug gpio set intr <UINT:gpioId> mode ( falling_edge | rising_edge | both_edge | disable ) |
-| 178 | <code>debug gpio get intr &lt;UINT:gpioId&gt; mode</code> | 执行 debug gpio get intr <UINT:gpioId> mode |
-| 179 | <code>debug gpio get intr &lt;UINT:gpioId&gt; state</code> | 执行 debug gpio get intr <UINT:gpioId> state |
-| 180 | <code>debug gpio clear intr &lt;UINT:gpioId&gt; state</code> | 执行 debug gpio clear intr <UINT:gpioId> state |
+| 94 | <code>debug packet rx dump { &lt;UINT:byte&gt; }</code> | Runs debug packet rx dump { <UINT:byte> } |
+| 95 | <code>debug packet rx dump-length &lt;UINT:start&gt; { &lt;UINT:length&gt; }</code> | Runs debug packet rx dump-length <UINT:start> { <UINT:length> } |
+| 96 | <code>debug packet rx dump-fifo { &lt;UINT:index&gt; }</code> | Runs debug packet rx dump-fifo { <UINT:index> } |
+| 97 | <code>debug packet rx mode ( chip &#124; fpga )</code> | Runs debug packet rx mode ( chip | fpga ) |
+| 98 | <code>debug packet rx clear</code> | Runs debug packet rx clear |
+| 99 | <code>debug packet rx ( enable &#124; disable )</code> | Runs debug packet rx ( enable | disable ) |
+| 100 | <code>debug packet rx gmac { &lt;UINT:num&gt; }</code> | Runs debug packet rx gmac { <UINT:num> } |
+| 101 | <code>debug packet tx set pkt &lt;UINT:pos&gt; &lt;STRING:data&gt;</code> | Runs debug packet tx set pkt <UINT:pos> <STRING:data> |
+| 102 | <code>debug packet tx set addr &lt;MACADDR:da&gt; &lt;MACADDR:sa&gt;</code> | Runs debug packet tx set addr <MACADDR:da> <MACADDR:sa> |
+| 103 | <code>debug packet tx set l2payload &lt;UINT:pos&gt; &lt;STRING:payload&gt;</code> | Runs debug packet tx set l2payload <UINT:pos> <STRING:payload> |
+| 104 | <code>debug packet tx set padding &lt;UINT:start&gt; &lt;UINT:end&gt; &lt;UINT:pkt_len&gt;</code> | Runs debug packet tx set padding <UINT:start> <UINT:end> <UINT:pkt_len> |
+| 105 | <code>debug packet tx get preview { &lt;UINT:length&gt; }</code> | Runs debug packet tx get preview { <UINT:length> } |
+| 106 | <code>debug packet tx clear</code> | Runs debug packet tx clear |
+| 107 | <code>debug packet tx send { &lt;UINT:count&gt; }</code> | Runs debug packet tx send { <UINT:count> } |
+| 108 | <code>debug packet tx send-continuously ( enable &#124; disable ) { &lt;UINT:count&gt; }</code> | Runs debug packet tx send-continuously ( enable | disable ) { <UINT:count> } |
+| 109 | <code>debug packet tx set cputag l3cs ( enable &#124; disable )</code> | Runs debug packet tx set cputag l3cs ( enable | disable ) |
+| 110 | <code>debug packet tx set cputag l4cs ( enable &#124; disable )</code> | Runs debug packet tx set cputag l4cs ( enable | disable ) |
+| 111 | <code>debug packet tx set cputag keep ( enable &#124; disable )</code> | Runs debug packet tx set cputag keep ( enable | disable ) |
+| 112 | <code>debug packet tx set cputag learning ( enable &#124; disable )</code> | Runs debug packet tx set cputag learning ( enable | disable ) |
+| 113 | <code>debug packet tx set cputag l2br ( enable &#124; disable )</code> | Runs debug packet tx set cputag l2br ( enable | disable ) |
+| 114 | <code>debug packet tx set cputag sendback ( enable &#124; disable )</code> | Runs debug packet tx set cputag sendback ( enable | disable ) |
+| 115 | <code>debug packet tx set cputag l34keep ( enable &#124; disable )</code> | Runs debug packet tx set cputag l34keep ( enable | disable ) |
+| 116 | <code>debug packet tx set cputag efid ( enable &#124; disable ) &lt;UINT:efid&gt;</code> | Runs debug packet tx set cputag efid ( enable | disable ) <UINT:efid> |
+| 117 | <code>debug packet tx set cputag prisel ( enable &#124; disable ) &lt;UINT:priority&gt;</code> | Runs debug packet tx set cputag prisel ( enable | disable ) <UINT:priority> |
+| 118 | <code>debug packet tx set cputag vsel ( enable &#124; disable )</code> | Runs debug packet tx set cputag vsel ( enable | disable ) |
+| 119 | <code>debug packet tx set cputag txmask_vidx &lt;UINT:value&gt;</code> | Runs debug packet tx set cputag txmask_vidx <UINT:value> |
+| 120 | <code>debug packet tx set cputag psel ( enable &#124; disable ) &lt;UINT:streamid&gt;</code> | Runs debug packet tx set cputag psel ( enable | disable ) <UINT:streamid> |
+| 121 | <code>debug packet tx set cputag pppoeact ( intact &#124; addhdr &#124; removehdr &#124; remarking ) &lt;UINT:index&gt;</code> | Runs debug packet tx set cputag pppoeact ( intact | addhdr | removehdr | remarking ) <UINT:index> |
+| 122 | <code>debug packet tx set cputag extspa &lt;UINT:port&gt;</code> | Runs debug packet tx set cputag extspa <UINT:port> |
+| 123 | <code>debug packet tx set cputag gmac &lt;UINT:num&gt;</code> | Runs debug packet tx set cputag gmac <UINT:num> |
+| 124 | <code>debug packet tx set cputag clear</code> | Runs debug packet tx set cputag clear |
+| 125 | <code>debug packet tx get cputag</code> | Runs debug packet tx get cputag |
+| 126 | <code>debug packet tx set tx-cmd ipcs ( enable &#124; disable )</code> | Runs debug packet tx set tx-cmd ipcs ( enable | disable ) |
+| 127 | <code>debug packet tx set tx-cmd l4cs ( enable &#124; disable )</code> | Runs debug packet tx set tx-cmd l4cs ( enable | disable ) |
+| 128 | <code>debug packet tx set tx-cmd vlan &lt;UINT:vid&gt; &lt;UINT:priority&gt; &lt;UINT:cfi&gt;</code> | Runs debug packet tx set tx-cmd vlan <UINT:vid> <UINT:priority> <UINT:cfi> |
+| 129 | <code>debug packet tx set tx-cmd clear</code> | Runs debug packet tx set tx-cmd clear |
+| 130 | <code>debug packet tx get tx-cmd</code> | Runs debug packet tx get tx-cmd |
+| 131 | <code>debug packet tx set lso-param lenfix-en ( enable &#124; disable )</code> | Runs debug packet tx set lso-param lenfix-en ( enable | disable ) |
+| 132 | <code>debug packet tx set lso-param bypass-en ( enable &#124; disable )</code> | Runs debug packet tx set lso-param bypass-en ( enable | disable ) |
+| 133 | <code>debug packet tx set lso-param udp-en ( enable &#124; disable )</code> | Runs debug packet tx set lso-param udp-en ( enable | disable ) |
+| 134 | <code>debug packet tx set lso-param tcp-en ( enable &#124; disable )</code> | Runs debug packet tx set lso-param tcp-en ( enable | disable ) |
+| 135 | <code>debug packet tx set lso-param ipv6-en ( enable &#124; disable )</code> | Runs debug packet tx set lso-param ipv6-en ( enable | disable ) |
+| 136 | <code>debug packet tx set lso-param ipv4-en ( enable &#124; disable )</code> | Runs debug packet tx set lso-param ipv4-en ( enable | disable ) |
+| 137 | <code>debug packet tx set lso-param segment-en ( enable &#124; disable )</code> | Runs debug packet tx set lso-param segment-en ( enable | disable ) |
+| 138 | <code>debug packet tx set lso-param unknow-tag-en ( enable &#124; disable )</code> | Runs debug packet tx set lso-param unknow-tag-en ( enable | disable ) |
+| 139 | <code>debug packet tx set lso-param segment-size &lt;UINT:segment_size&gt;</code> | Runs debug packet tx set lso-param segment-size <UINT:segment_size> |
+| 140 | <code>debug packet tx set lso-param packet_size &lt;UINT:packet_size&gt;</code> | Runs debug packet tx set lso-param packet_size <UINT:packet_size> |
+| 141 | <code>debug packet tx clear lso-param</code> | Runs debug packet tx clear lso-param |
+| 142 | <code>debug packet tx get lso-param</code> | Runs debug packet tx get lso-param |
+| 143 | <code>debug packet tx set header-a cmd-asel &lt;UINT:cmd_asel&gt;</code> | Runs debug packet tx set header-a cmd-asel <UINT:cmd_asel> |
+| 144 | <code>debug packet tx set header-a cmd-op &lt;UINT:cmd_op&gt;</code> | Runs debug packet tx set header-a cmd-op <UINT:cmd_op> |
+| 145 | <code>debug packet tx set header-a cmd-mode &lt;UINT:cmd_mode&gt;</code> | Runs debug packet tx set header-a cmd-mode <UINT:cmd_mode> |
+| 146 | <code>debug packet tx set header-a ptp-type &lt;UINT:ptp_type&gt;</code> | Runs debug packet tx set header-a ptp-type <UINT:ptp_type> |
+| 147 | <code>debug packet tx set header-a cmd-offset &lt;UINT:cmd_offset&gt;</code> | Runs debug packet tx set header-a cmd-offset <UINT:cmd_offset> |
+| 148 | <code>debug packet tx set header-a udp_cksum_offset &lt;UINT:udp_cksum_offset&gt;</code> | Runs debug packet tx set header-a udp_cksum_offset <UINT:udp_cksum_offset> |
+| 149 | <code>debug packet tx set header-a cpu-flag &lt;UINT:cpu_flag&gt;</code> | Runs debug packet tx set header-a cpu-flag <UINT:cpu_flag> |
+| 150 | <code>debug packet tx set header-a deep-q &lt;UINT:deep_q&gt;</code> | Runs debug packet tx set header-a deep-q <UINT:deep_q> |
+| 151 | <code>debug packet tx set header-a pol-grp-id &lt;UINT:pol_grp_id&gt;</code> | Runs debug packet tx set header-a pol-grp-id <UINT:pol_grp_id> |
+| 152 | <code>debug packet tx set header-a pol-id &lt;UINT:pol_id&gt;</code> | Runs debug packet tx set header-a pol-id <UINT:pol_id> |
+| 153 | <code>debug packet tx set header-a pol-en ( enable &#124; disable )</code> | Runs debug packet tx set header-a pol-en ( enable | disable ) |
+| 154 | <code>debug packet tx set header-a mark &lt;UINT:mark&gt;</code> | Runs debug packet tx set header-a mark <UINT:mark> |
+| 155 | <code>debug packet tx set header-a mirror &lt;UINT:mirror&gt;</code> | Runs debug packet tx set header-a mirror <UINT:mirror> |
+| 156 | <code>debug packet tx set header-a no-drop ( enable &#124; disable )</code> | Runs debug packet tx set header-a no-drop ( enable | disable ) |
+| 157 | <code>debug packet tx set header-a rx-pkt-type &lt;UINT:rx_pkt_type&gt;</code> | Runs debug packet tx set header-a rx-pkt-type <UINT:rx_pkt_type> |
+| 158 | <code>debug packet tx set header-a drop-code &lt;UINT:drop_code&gt;</code> | Runs debug packet tx set header-a drop-code <UINT:drop_code> |
+| 159 | <code>debug packet tx set header-a mcgid &lt;UINT:mcgid&gt;</code> | Runs debug packet tx set header-a mcgid <UINT:mcgid> |
+| 160 | <code>debug packet tx set header-a hdr-type &lt;UINT:hdr_type&gt;</code> | Runs debug packet tx set header-a hdr-type <UINT:hdr_type> |
+| 161 | <code>debug packet tx set header-a fe-bypass &lt;UINT:fe_bypass&gt;</code> | Runs debug packet tx set header-a fe-bypass <UINT:fe_bypass> |
+| 162 | <code>debug packet tx set header-a pkt_size &lt;UINT:pkt_size&gt;</code> | Runs debug packet tx set header-a pkt_size <UINT:pkt_size> |
+| 163 | <code>debug packet tx set header-a ldpid &lt;UINT:ldpid&gt;</code> | Runs debug packet tx set header-a ldpid <UINT:ldpid> |
+| 164 | <code>debug packet tx set header-a lspid &lt;UINT:lspid&gt;</code> | Runs debug packet tx set header-a lspid <UINT:lspid> |
+| 165 | <code>debug packet tx set header-a cos &lt;UINT:cos&gt;</code> | Runs debug packet tx set header-a cos <UINT:cos> |
+| 166 | <code>debug packet tx clear header-a</code> | Runs debug packet tx clear header-a |
+| 167 | <code>debug packet tx get header-a</code> | Runs debug packet tx get header-a |
+| 168 | <code>debug classf get hit-entry</code> | Runs debug classf get hit-entry |
+| 169 | <code>debug gpio init</code> | Runs debug gpio init |
+| 170 | <code>debug gpio set pin &lt;UINT:gpioId&gt; state ( enable &#124; disable )</code> | Runs debug gpio set pin <UINT:gpioId> state ( enable | disable ) |
+| 171 | <code>debug gpio get pin &lt;UINT:gpioId&gt; state</code> | Runs debug gpio get pin <UINT:gpioId> state |
+| 172 | <code>debug gpio set pin &lt;UINT:gpioId&gt; mode ( input &#124; output )</code> | Runs debug gpio set pin <UINT:gpioId> mode ( input | output ) |
+| 173 | <code>debug gpio get pin &lt;UINT:gpioId&gt; mode</code> | Runs debug gpio get pin <UINT:gpioId> mode |
+| 174 | <code>debug gpio set pin &lt;UINT:gpioId&gt; databit &lt;UINT:value&gt;</code> | Runs debug gpio set pin <UINT:gpioId> databit <UINT:value> |
+| 175 | <code>debug gpio get pin &lt;UINT:gpioId&gt; databit</code> | Runs debug gpio get pin <UINT:gpioId> databit |
+| 176 | <code>debug reboot soc</code> | Runs debug reboot soc |
+| 177 | <code>debug gpio set intr &lt;UINT:gpioId&gt; mode ( falling_edge &#124; rising_edge &#124; both_edge &#124; disable )</code> | Runs debug gpio set intr <UINT:gpioId> mode ( falling_edge | rising_edge | both_edge | disable ) |
+| 178 | <code>debug gpio get intr &lt;UINT:gpioId&gt; mode</code> | Runs debug gpio get intr <UINT:gpioId> mode |
+| 179 | <code>debug gpio get intr &lt;UINT:gpioId&gt; state</code> | Runs debug gpio get intr <UINT:gpioId> state |
+| 180 | <code>debug gpio clear intr &lt;UINT:gpioId&gt; state</code> | Runs debug gpio clear intr <UINT:gpioId> state |
 | 181 | <code>debug set ind-phy &lt;UINT:phy_id&gt; &lt;UINT:reg_address&gt; &lt;UINT:value&gt;</code> | set indirect PHY (phy_id, reg_address, value) |
 | 182 | <code>debug get ind-phy &lt;UINT:phy_id&gt; &lt;UINT:reg_address&gt;</code> | query indirect PHY (phy_id, reg_address) |
 | 183 | <code>debug set ind-serdes &lt;UINT:idx&gt; &lt;UINT:page&gt; &lt;UINT:reg_addr&gt; &lt;UINT:value&gt;</code> | set indirect SerDes (idx, page, reg_addr) |
 | 184 | <code>debug get ind-serdes &lt;UINT:idx&gt; &lt;UINT:page&gt; &lt;UINT:reg_addr&gt;</code> | query indirect SerDes (idx, page, reg_addr) |
-| 185 | <code>debug io dump</code> | 执行 debug io dump |
-| 186 | <code>debug io gpio-check &lt;UINT:gpioId&gt;</code> | 执行 debug io gpio-check <UINT:gpioId> |
-| 187 | <code>debug io uart-check</code> | 执行 debug io uart-check |
-| 188 | <code>debug io mii-check</code> | 执行 debug io mii-check |
-| 189 | <code>debug io led-check serial</code> | 执行 debug io led-check serial |
-| 190 | <code>debug io led-check parallel &lt;UINT:index&gt;</code> | 执行 debug io led-check parallel <UINT:index> |
-| 191 | <code>debug io voip-check</code> | 执行 debug io voip-check |
-| 192 | <code>debug pon mode set ( gpon &#124; epon &#124; fiber-1g &#124; fiber-100m &#124; fiber-auto &#124; fiber-force-1g &#124; fiber-force-100m )</code> | 执行 debug pon mode set ( gpon | epon | fiber-1g | fiber-100m | fiber-auto | fiber-force-1g | fiber-force-100m ) |
-| 193 | <code>debug pon mode get</code> | 执行 debug pon mode get |
-| 194 | <code>debug pkt-parser-dump &lt;UINT:count&gt; latch-mode ( all &#124; none &#124; first-drop &#124; first-pass &#124; first-trap &#124; drop &#124; trap &#124; acl &#124; reason ) &lt;STRING:filename&gt;</code> | 执行 debug pkt-parser-dump <UINT:count> latch-mode ( all | none | first-drop | first-pass | first-trap | drop | trap | acl | reason ) <STRING:filename> |
+| 185 | <code>debug io dump</code> | Runs debug io dump |
+| 186 | <code>debug io gpio-check &lt;UINT:gpioId&gt;</code> | Runs debug io gpio-check <UINT:gpioId> |
+| 187 | <code>debug io uart-check</code> | Runs debug io uart-check |
+| 188 | <code>debug io mii-check</code> | Runs debug io mii-check |
+| 189 | <code>debug io led-check serial</code> | Runs debug io led-check serial |
+| 190 | <code>debug io led-check parallel &lt;UINT:index&gt;</code> | Runs debug io led-check parallel <UINT:index> |
+| 191 | <code>debug io voip-check</code> | Runs debug io voip-check |
+| 192 | <code>debug pon mode set ( gpon &#124; epon &#124; fiber-1g &#124; fiber-100m &#124; fiber-auto &#124; fiber-force-1g &#124; fiber-force-100m )</code> | Runs debug pon mode set ( gpon | epon | fiber-1g | fiber-100m | fiber-auto | fiber-force-1g | fiber-force-100m ) |
+| 193 | <code>debug pon mode get</code> | Runs debug pon mode get |
+| 194 | <code>debug pkt-parser-dump &lt;UINT:count&gt; latch-mode ( all &#124; none &#124; first-drop &#124; first-pass &#124; first-trap &#124; drop &#124; trap &#124; acl &#124; reason ) &lt;STRING:filename&gt;</code> | Runs debug pkt-parser-dump <UINT:count> latch-mode ( all | none | first-drop | first-pass | first-trap | drop | trap | acl | reason ) <STRING:filename> |
 | 195 | <code>debug set smart-card &lt;UINT:address&gt; &lt;UINT:value&gt;</code> | set smart card (address, value) |
 | 196 | <code>debug get smart-card &lt;UINT:address&gt;</code> | query smart card (address) |
-| 197 | <code>debug pkt-parser-dump clear</code> | 执行 debug pkt-parser-dump clear |
-| 198 | <code>debug pkt-parser-dump show</code> | 执行 debug pkt-parser-dump show |
-| 199 | <code>debug pkt-parser-dump set  time &lt;UINT:time&gt;</code> | 执行 debug pkt-parser-dump set  time <UINT:time> |
-| 200 | <code>debug pkt-parser-dump set source-port &lt;PORT_LIST:ports&gt;</code> | 执行 debug pkt-parser-dump set source-port <PORT_LIST:ports> |
-| 201 | <code>debug pkt-parser-dump set da &lt;MACADDR:da&gt;</code> | 执行 debug pkt-parser-dump set da <MACADDR:da> |
-| 202 | <code>debug pkt-parser-dump set sa &lt;MACADDR:sa&gt;</code> | 执行 debug pkt-parser-dump set sa <MACADDR:sa> |
-| 203 | <code>debug pkt-parser-dump set ethertype &lt;UINT:ethertype&gt;</code> | 执行 debug pkt-parser-dump set ethertype <UINT:ethertype> |
-| 204 | <code>debug pkt-parser-dump set length &lt;UINT:start&gt; &lt;UINT:end&gt;</code> | 执行 debug pkt-parser-dump set length <UINT:start> <UINT:end> |
-| 205 | <code>debug pkt-parser-dump set vid &lt;UINT:vid&gt;</code> | 执行 debug pkt-parser-dump set vid <UINT:vid> |
-| 206 | <code>debug pkt-parser-dump set svid &lt;UINT:svid&gt;</code> | 执行 debug pkt-parser-dump set svid <UINT:svid> |
-| 207 | <code>debug pkt-parser-dump set protocol ( all &#124; igmp &#124; udp &#124; tcp &#124; oam &#124; llc &#124; snap &#124; pppoe )</code> | 执行 debug pkt-parser-dump set protocol ( all | igmp | udp | tcp | oam | llc | snap | pppoe ) |
-| 208 | <code>debug pkt-parser-dump set ip ( sip &#124; dip ) &lt;IPV4ADDR:ip&gt;</code> | 执行 debug pkt-parser-dump set ip ( sip | dip ) <IPV4ADDR:ip> |
-| 209 | <code>debug reset-wsds ( analog &#124; gpon &#124; epon &#124; warp-all-sds )</code> | 执行 debug reset-wsds ( analog | gpon | epon | warp-all-sds ) |
-| 210 | <code>debug europa init ( dol &#124; dcl &#124; scl-bias &#124; scl-mod )</code> | 执行 debug europa init ( dol | dcl | scl-bias | scl-mod ) |
-| 211 | <code>debug europa ft-test &lt;UINT:index&gt;</code> | 执行 debug europa ft-test <UINT:index> |
-| 212 | <code>debug europa get tx-power ( original &#124; statistic ) &lt;UINT:loop_count&gt;</code> | 执行 debug europa get tx-power ( original | statistic ) <UINT:loop_count> |
-| 213 | <code>debug europa get rx-power ( original &#124; statistic &#124; window ) &lt;UINT:loop_count&gt;</code> | 执行 debug europa get rx-power ( original | statistic | window ) <UINT:loop_count> |
-| 214 | <code>debug europa get rssi-v0 &lt;UINT:Index&gt; &lt;UINT:loop_count&gt;</code> | 执行 debug europa get rssi-v0 <UINT:Index> <UINT:loop_count> |
-| 215 | <code>debug europa reset ( chip &#124; digital &#124; 8051 &#124; analog )</code> | 执行 debug europa reset ( chip | digital | 8051 | analog ) |
-| 216 | <code>debug europa get rssi-voltage &lt;UINT:loop_count&gt;</code> | 执行 debug europa get rssi-voltage <UINT:loop_count> |
-| 217 | <code>debug europa dump ( all &#124; a0 &#124; a2 &#124; a4 &#124; a5 &#124; ddmi )</code> | 执行 debug europa dump ( all | a0 | a2 | a4 | a5 | ddmi ) |
-| 218 | <code>debug europa set mode ( dol &#124; dcl &#124; scl-bias &#124; scl-mod )</code> | 执行 debug europa set mode ( dol | dcl | scl-bias | scl-mod ) |
-| 219 | <code>debug europa get mode</code> | 执行 debug europa get mode |
-| 220 | <code>debug europa get mpd0 &lt;UINT:loop_count&gt;</code> | 执行 debug europa get mpd0 <UINT:loop_count> |
-| 221 | <code>debug europa get vbr &lt;UINT:init&gt; &lt;UINT:max&gt; &lt;UINT:loop_count&gt; &lt;UINT:threshold&gt;</code> | 执行 debug europa get vbr <UINT:init> <UINT:max> <UINT:loop_count> <UINT:threshold> |
-| 222 | <code>debug europa get vdd</code> | 执行 debug europa get vdd |
-| 223 | <code>debug europa set ddmi ( temperature &#124; vcc &#124; tx-power &#124; rx-power &#124; bias &#124; mod )</code> | 执行 debug europa set ddmi ( temperature | vcc | tx-power | rx-power | bias | mod ) |
-| 224 | <code>debug europa get tx-bias</code> | 执行 debug europa get tx-bias |
-| 225 | <code>debug europa get tx-mod</code> | 执行 debug europa get tx-mod |
-| 226 | <code>debug europa get temperature</code> | 执行 debug europa get temperature |
-| 227 | <code>debug europa set rx-param ( a &#124; b &#124; c ) &lt;INT:value&gt;</code> | 执行 debug europa set rx-param ( a | b | c ) <INT:value> |
-| 228 | <code>debug europa get rx-param</code> | 执行 debug europa get rx-param |
-| 229 | <code>debug europa set tx-param ( a &#124; b &#124; c ) &lt;INT:value&gt;</code> | 执行 debug europa set tx-param ( a | b | c ) <INT:value> |
-| 230 | <code>debug europa get tx-param</code> | 执行 debug europa get tx-param |
-| 231 | <code>debug europa set flash &lt;UINT:addr&gt; &lt;UINT:len&gt; &lt;UINT:data&gt;</code> | 执行 debug europa set flash <UINT:addr> <UINT:len> <UINT:data> |
-| 232 | <code>debug europa get flash &lt;UINT:addr&gt; &lt;UINT:len&gt;</code> | 执行 debug europa get flash <UINT:addr> <UINT:len> |
-| 233 | <code>debug europa set apdlut ( factor &#124; offset ) &lt;UINT:rfb1&gt; &lt;UINT:rfb2&gt; &lt;UINT:vbr&gt; &lt;UINT:temp&gt; &lt;UINT:value&gt; &lt;UINT:c1&gt; &lt;UINT:c2&gt;</code> | 执行 debug europa set apdlut ( factor | offset ) <UINT:rfb1> <UINT:rfb2> <UINT:vbr> <UINT:temp> <UINT:value> <UINT:c1> <UINT:c2> |
-| 234 | <code>debug europa get apdlut</code> | 执行 debug europa get apdlut |
-| 235 | <code>debug europa set bias &lt;FLOAT:current&gt;</code> | 执行 debug europa set bias <FLOAT:current> |
-| 236 | <code>debug europa set mod &lt;FLOAT:current&gt;</code> | 执行 debug europa set mod <FLOAT:current> |
-| 237 | <code>debug europa save all</code> | 执行 debug europa save all |
-| 238 | <code>debug europa cal ( init &#124; load &#124; save &#124; refresh )</code> | 执行 debug europa cal ( init | load | save | refresh ) |
-| 239 | <code>debug europa cal ( p0 &#124; p1 &#124; pavg &#124; dacfull ) { &lt;UINT:value&gt; }</code> | 执行 debug europa cal ( p0 | p1 | pavg | dacfull ) { <UINT:value> } |
-| 240 | <code>debug europa cal cross  ( up &#124; down &#124; disable &#124; show ) { &lt;UINT:level&gt; }</code> | 执行 debug europa cal cross  ( up | down | disable | show ) { <UINT:level> } |
-| 241 | <code>debug europa cal toffset &lt;INT:temp&gt; { &lt;INT:offset&gt; }</code> | 执行 debug europa cal toffset <INT:temp> { <INT:offset> } |
-| 242 | <code>debug europa cal tscale &lt;UINT:scale&gt;</code> | 执行 debug europa cal tscale <UINT:scale> |
-| 243 | <code>debug europa set calibration state ( disable &#124; enable )</code> | 执行 debug europa set calibration state ( disable | enable ) |
-| 244 | <code>debug europa cal qreg &lt;UINT:x1&gt; &lt;UINT:y1&gt; &lt;UINT:x2&gt; &lt;UINT:y2&gt; &lt;UINT:x3&gt; &lt;UINT:y3&gt;</code> | 执行 debug europa cal qreg <UINT:x1> <UINT:y1> <UINT:x2> <UINT:y2> <UINT:x3> <UINT:y3> |
-| 245 | <code>debug europa set booster &lt;UINT:Vout&gt; &lt;UINT:Rfb1&gt; &lt;UINT:Rfb2&gt;</code> | 执行 debug europa set booster <UINT:Vout> <UINT:Rfb1> <UINT:Rfb2> |
-| 246 | <code>debug europa get booster &lt;UINT:Rfb1&gt; &lt;UINT:Rfb2&gt;</code> | 执行 debug europa get booster <UINT:Rfb1> <UINT:Rfb2> |
-| 247 | <code>debug europa cal rx-ddmi ( 0 &#124; 1 &#124; 2 &#124; 3 &#124; calc ) { &lt;UINT:value&gt; }</code> | 执行 debug europa cal rx-ddmi ( 0 | 1 | 2 | 3 | calc ) { <UINT:value> } |
-| 248 | <code>debug europa cal tx-ddmi ( 0 &#124; 1 &#124; 2 &#124; calc ) { &lt;UINT:value&gt; }</code> | 执行 debug europa cal tx-ddmi ( 0 | 1 | 2 | calc ) { <UINT:value> } |
-| 249 | <code>debug europa cal los ( assert &#124; deassert &#124; show ) { &lt;UINT:value&gt; }</code> | 执行 debug europa cal los ( assert | deassert | show ) { <UINT:value> } |
-| 250 | <code>debug europa cal vbr &lt;UINT:Rfb1&gt; &lt;UINT:Rfb2&gt; &lt;UINT:Vstart&gt; &lt;UINT:Vend&gt;</code> | 执行 debug europa cal vbr <UINT:Rfb1> <UINT:Rfb2> <UINT:Vstart> <UINT:Vend> |
-| 251 | <code>debug europa get driver-version</code> | 执行 debug europa get driver-version |
-| 252 | <code>debug europa set laserlut</code> | 执行 debug europa set laserlut |
-| 253 | <code>debug europa generate laserlut &lt;UINT:IB0&gt; &lt;UINT:IM0&gt; &lt;UINT:T0&gt; &lt;FLOAT:SB0&gt; &lt;FLOAT:SB1&gt; &lt;FLOAT:SM0&gt; &lt;FLOAT:SM1&gt;</code> | 执行 debug europa generate laserlut <UINT:IB0> <UINT:IM0> <UINT:T0> <FLOAT:SB0> <FLOAT:SB1> <FLOAT:SM0> <FLOAT:SM1> |
-| 254 | <code>debug europa get laserlut</code> | 执行 debug europa get laserlut |
-| 255 | <code>debug europa dump laserlut</code> | 执行 debug europa dump laserlut |
-| 256 | <code>debug europa get fine { &lt;UINT:count&gt; }</code> | 执行 debug europa get fine { <UINT:count> } |
-| 257 | <code>debug europa get laserinfo { &lt;UINT:extra&gt; }</code> | 执行 debug europa get laserinfo { <UINT:extra> } |
-| 258 | <code>debug europa generate laserlut2 data &lt;UINT:index&gt; &lt;INT:temp&gt; &lt;FLOAT:bias&gt; &lt;FLOAT:mod&gt;</code> | 执行 debug europa generate laserlut2 data <UINT:index> <INT:temp> <FLOAT:bias> <FLOAT:mod> |
-| 259 | <code>debug europa generate laserlut2 clear</code> | 执行 debug europa generate laserlut2 clear |
-| 260 | <code>debug europa generate laserlut2 calc { &lt;UINT:Tchop&gt; }</code> | 执行 debug europa generate laserlut2 calc { <UINT:Tchop> } |
-| 261 | <code>debug europa cal laserlut data &lt;UINT:index&gt;</code> | 执行 debug europa cal laserlut data <UINT:index> |
-| 262 | <code>debug europa cal laserlut clear</code> | 执行 debug europa cal laserlut clear |
-| 263 | <code>debug europa cal laserlut calc { &lt;UINT:Tchop&gt; }</code> | 执行 debug europa cal laserlut calc { <UINT:Tchop> } |
-| 264 | <code>debug ext-mdio c22 init &lt;UINT:set&gt; &lt;UINT:port&gt; &lt;UINT:phyid&gt;</code> | 执行 debug ext-mdio c22 init <UINT:set> <UINT:port> <UINT:phyid> |
-| 265 | <code>debug ext-mdio c22 set &lt;UINT:reg&gt; &lt;UINT:value&gt;</code> | 执行 debug ext-mdio c22 set <UINT:reg> <UINT:value> |
-| 266 | <code>debug ext-mdio c22 get &lt;UINT:reg&gt;</code> | 执行 debug ext-mdio c22 get <UINT:reg> |
-| 267 | <code>debug ext-67c set &lt;UINT:reg&gt; &lt;UINT:value&gt;</code> | 执行 debug ext-67c set <UINT:reg> <UINT:value> |
-| 268 | <code>debug ext-67c get &lt;UINT:reg&gt;</code> | 执行 debug ext-67c get <UINT:reg> |
-| 269 | <code>debug ext-mdio c45 init &lt;UINT:set&gt; &lt;UINT:port&gt; &lt;UINT:phyid&gt;</code> | 执行 debug ext-mdio c45 init <UINT:set> <UINT:port> <UINT:phyid> |
-| 270 | <code>debug ext-mdio c45 set &lt;UINT:dev&gt; &lt;UINT:reg&gt; &lt;UINT:value&gt;</code> | 执行 debug ext-mdio c45 set <UINT:dev> <UINT:reg> <UINT:value> |
-| 271 | <code>debug ext-mdio c45 get &lt;UINT:dev&gt; &lt;UINT:reg&gt;</code> | 执行 debug ext-mdio c45 get <UINT:dev> <UINT:reg> |
-| 272 | <code>debug i2c read-test port &lt;UINT:port&gt; dev &lt;UINT:dev_id&gt; reg &lt;UINT:register&gt; data &lt;UINT:data&gt; count &lt;UINT:count&gt;</code> | 执行 debug i2c read-test port <UINT:port> dev <UINT:dev_id> reg <UINT:register> data <UINT:data> count <UINT:count> |
-| 273 | <code>debug i2c read-write-test port &lt;UINT:port&gt; dev &lt;UINT:dev_id&gt; reg &lt;UINT:register&gt; data &lt;UINT:data&gt; count &lt;UINT:count&gt;</code> | 执行 debug i2c read-write-test port <UINT:port> dev <UINT:dev_id> reg <UINT:register> data <UINT:data> count <UINT:count> |
-| 274 | <code>debug i2c read-write-test port &lt;UINT:port&gt; dev &lt;UINT:dev_id&gt; reg &lt;UINT:register&gt; data &lt;UINT:data&gt; len &lt;UINT:len&gt; count &lt;UINT:count&gt;</code> | 执行 debug i2c read-write-test port <UINT:port> dev <UINT:dev_id> reg <UINT:register> data <UINT:data> len <UINT:len> count <UINT:count> |
-| 275 | <code>debug i2c curr-read-write-test port &lt;UINT:port&gt; dev &lt;UINT:dev_id&gt; reg &lt;UINT:register&gt; data &lt;UINT:data&gt; len &lt;UINT:len&gt; count &lt;UINT:count&gt;</code> | 执行 debug i2c curr-read-write-test port <UINT:port> dev <UINT:dev_id> reg <UINT:register> data <UINT:data> len <UINT:len> count <UINT:count> |
+| 197 | <code>debug pkt-parser-dump clear</code> | Runs debug pkt-parser-dump clear |
+| 198 | <code>debug pkt-parser-dump show</code> | Runs debug pkt-parser-dump show |
+| 199 | <code>debug pkt-parser-dump set  time &lt;UINT:time&gt;</code> | Runs debug pkt-parser-dump set  time <UINT:time> |
+| 200 | <code>debug pkt-parser-dump set source-port &lt;PORT_LIST:ports&gt;</code> | Runs debug pkt-parser-dump set source-port <PORT_LIST:ports> |
+| 201 | <code>debug pkt-parser-dump set da &lt;MACADDR:da&gt;</code> | Runs debug pkt-parser-dump set da <MACADDR:da> |
+| 202 | <code>debug pkt-parser-dump set sa &lt;MACADDR:sa&gt;</code> | Runs debug pkt-parser-dump set sa <MACADDR:sa> |
+| 203 | <code>debug pkt-parser-dump set ethertype &lt;UINT:ethertype&gt;</code> | Runs debug pkt-parser-dump set ethertype <UINT:ethertype> |
+| 204 | <code>debug pkt-parser-dump set length &lt;UINT:start&gt; &lt;UINT:end&gt;</code> | Runs debug pkt-parser-dump set length <UINT:start> <UINT:end> |
+| 205 | <code>debug pkt-parser-dump set vid &lt;UINT:vid&gt;</code> | Runs debug pkt-parser-dump set vid <UINT:vid> |
+| 206 | <code>debug pkt-parser-dump set svid &lt;UINT:svid&gt;</code> | Runs debug pkt-parser-dump set svid <UINT:svid> |
+| 207 | <code>debug pkt-parser-dump set protocol ( all &#124; igmp &#124; udp &#124; tcp &#124; oam &#124; llc &#124; snap &#124; pppoe )</code> | Runs debug pkt-parser-dump set protocol ( all | igmp | udp | tcp | oam | llc | snap | pppoe ) |
+| 208 | <code>debug pkt-parser-dump set ip ( sip &#124; dip ) &lt;IPV4ADDR:ip&gt;</code> | Runs debug pkt-parser-dump set ip ( sip | dip ) <IPV4ADDR:ip> |
+| 209 | <code>debug reset-wsds ( analog &#124; gpon &#124; epon &#124; warp-all-sds )</code> | Runs debug reset-wsds ( analog | gpon | epon | warp-all-sds ) |
+| 210 | <code>debug europa init ( dol &#124; dcl &#124; scl-bias &#124; scl-mod )</code> | Runs debug europa init ( dol | dcl | scl-bias | scl-mod ) |
+| 211 | <code>debug europa ft-test &lt;UINT:index&gt;</code> | Runs debug europa ft-test <UINT:index> |
+| 212 | <code>debug europa get tx-power ( original &#124; statistic ) &lt;UINT:loop_count&gt;</code> | Runs debug europa get tx-power ( original | statistic ) <UINT:loop_count> |
+| 213 | <code>debug europa get rx-power ( original &#124; statistic &#124; window ) &lt;UINT:loop_count&gt;</code> | Runs debug europa get rx-power ( original | statistic | window ) <UINT:loop_count> |
+| 214 | <code>debug europa get rssi-v0 &lt;UINT:Index&gt; &lt;UINT:loop_count&gt;</code> | Runs debug europa get rssi-v0 <UINT:Index> <UINT:loop_count> |
+| 215 | <code>debug europa reset ( chip &#124; digital &#124; 8051 &#124; analog )</code> | Runs debug europa reset ( chip | digital | 8051 | analog ) |
+| 216 | <code>debug europa get rssi-voltage &lt;UINT:loop_count&gt;</code> | Runs debug europa get rssi-voltage <UINT:loop_count> |
+| 217 | <code>debug europa dump ( all &#124; a0 &#124; a2 &#124; a4 &#124; a5 &#124; ddmi )</code> | Runs debug europa dump ( all | a0 | a2 | a4 | a5 | ddmi ) |
+| 218 | <code>debug europa set mode ( dol &#124; dcl &#124; scl-bias &#124; scl-mod )</code> | Runs debug europa set mode ( dol | dcl | scl-bias | scl-mod ) |
+| 219 | <code>debug europa get mode</code> | Runs debug europa get mode |
+| 220 | <code>debug europa get mpd0 &lt;UINT:loop_count&gt;</code> | Runs debug europa get mpd0 <UINT:loop_count> |
+| 221 | <code>debug europa get vbr &lt;UINT:init&gt; &lt;UINT:max&gt; &lt;UINT:loop_count&gt; &lt;UINT:threshold&gt;</code> | Runs debug europa get vbr <UINT:init> <UINT:max> <UINT:loop_count> <UINT:threshold> |
+| 222 | <code>debug europa get vdd</code> | Runs debug europa get vdd |
+| 223 | <code>debug europa set ddmi ( temperature &#124; vcc &#124; tx-power &#124; rx-power &#124; bias &#124; mod )</code> | Runs debug europa set ddmi ( temperature | vcc | tx-power | rx-power | bias | mod ) |
+| 224 | <code>debug europa get tx-bias</code> | Runs debug europa get tx-bias |
+| 225 | <code>debug europa get tx-mod</code> | Runs debug europa get tx-mod |
+| 226 | <code>debug europa get temperature</code> | Runs debug europa get temperature |
+| 227 | <code>debug europa set rx-param ( a &#124; b &#124; c ) &lt;INT:value&gt;</code> | Runs debug europa set rx-param ( a | b | c ) <INT:value> |
+| 228 | <code>debug europa get rx-param</code> | Runs debug europa get rx-param |
+| 229 | <code>debug europa set tx-param ( a &#124; b &#124; c ) &lt;INT:value&gt;</code> | Runs debug europa set tx-param ( a | b | c ) <INT:value> |
+| 230 | <code>debug europa get tx-param</code> | Runs debug europa get tx-param |
+| 231 | <code>debug europa set flash &lt;UINT:addr&gt; &lt;UINT:len&gt; &lt;UINT:data&gt;</code> | Runs debug europa set flash <UINT:addr> <UINT:len> <UINT:data> |
+| 232 | <code>debug europa get flash &lt;UINT:addr&gt; &lt;UINT:len&gt;</code> | Runs debug europa get flash <UINT:addr> <UINT:len> |
+| 233 | <code>debug europa set apdlut ( factor &#124; offset ) &lt;UINT:rfb1&gt; &lt;UINT:rfb2&gt; &lt;UINT:vbr&gt; &lt;UINT:temp&gt; &lt;UINT:value&gt; &lt;UINT:c1&gt; &lt;UINT:c2&gt;</code> | Runs debug europa set apdlut ( factor | offset ) <UINT:rfb1> <UINT:rfb2> <UINT:vbr> <UINT:temp> <UINT:value> <UINT:c1> <UINT:c2> |
+| 234 | <code>debug europa get apdlut</code> | Runs debug europa get apdlut |
+| 235 | <code>debug europa set bias &lt;FLOAT:current&gt;</code> | Runs debug europa set bias <FLOAT:current> |
+| 236 | <code>debug europa set mod &lt;FLOAT:current&gt;</code> | Runs debug europa set mod <FLOAT:current> |
+| 237 | <code>debug europa save all</code> | Runs debug europa save all |
+| 238 | <code>debug europa cal ( init &#124; load &#124; save &#124; refresh )</code> | Runs debug europa cal ( init | load | save | refresh ) |
+| 239 | <code>debug europa cal ( p0 &#124; p1 &#124; pavg &#124; dacfull ) { &lt;UINT:value&gt; }</code> | Runs debug europa cal ( p0 | p1 | pavg | dacfull ) { <UINT:value> } |
+| 240 | <code>debug europa cal cross  ( up &#124; down &#124; disable &#124; show ) { &lt;UINT:level&gt; }</code> | Runs debug europa cal cross  ( up | down | disable | show ) { <UINT:level> } |
+| 241 | <code>debug europa cal toffset &lt;INT:temp&gt; { &lt;INT:offset&gt; }</code> | Runs debug europa cal toffset <INT:temp> { <INT:offset> } |
+| 242 | <code>debug europa cal tscale &lt;UINT:scale&gt;</code> | Runs debug europa cal tscale <UINT:scale> |
+| 243 | <code>debug europa set calibration state ( disable &#124; enable )</code> | Runs debug europa set calibration state ( disable | enable ) |
+| 244 | <code>debug europa cal qreg &lt;UINT:x1&gt; &lt;UINT:y1&gt; &lt;UINT:x2&gt; &lt;UINT:y2&gt; &lt;UINT:x3&gt; &lt;UINT:y3&gt;</code> | Runs debug europa cal qreg <UINT:x1> <UINT:y1> <UINT:x2> <UINT:y2> <UINT:x3> <UINT:y3> |
+| 245 | <code>debug europa set booster &lt;UINT:Vout&gt; &lt;UINT:Rfb1&gt; &lt;UINT:Rfb2&gt;</code> | Runs debug europa set booster <UINT:Vout> <UINT:Rfb1> <UINT:Rfb2> |
+| 246 | <code>debug europa get booster &lt;UINT:Rfb1&gt; &lt;UINT:Rfb2&gt;</code> | Runs debug europa get booster <UINT:Rfb1> <UINT:Rfb2> |
+| 247 | <code>debug europa cal rx-ddmi ( 0 &#124; 1 &#124; 2 &#124; 3 &#124; calc ) { &lt;UINT:value&gt; }</code> | Runs debug europa cal rx-ddmi ( 0 | 1 | 2 | 3 | calc ) { <UINT:value> } |
+| 248 | <code>debug europa cal tx-ddmi ( 0 &#124; 1 &#124; 2 &#124; calc ) { &lt;UINT:value&gt; }</code> | Runs debug europa cal tx-ddmi ( 0 | 1 | 2 | calc ) { <UINT:value> } |
+| 249 | <code>debug europa cal los ( assert &#124; deassert &#124; show ) { &lt;UINT:value&gt; }</code> | Runs debug europa cal los ( assert | deassert | show ) { <UINT:value> } |
+| 250 | <code>debug europa cal vbr &lt;UINT:Rfb1&gt; &lt;UINT:Rfb2&gt; &lt;UINT:Vstart&gt; &lt;UINT:Vend&gt;</code> | Runs debug europa cal vbr <UINT:Rfb1> <UINT:Rfb2> <UINT:Vstart> <UINT:Vend> |
+| 251 | <code>debug europa get driver-version</code> | Runs debug europa get driver-version |
+| 252 | <code>debug europa set laserlut</code> | Runs debug europa set laserlut |
+| 253 | <code>debug europa generate laserlut &lt;UINT:IB0&gt; &lt;UINT:IM0&gt; &lt;UINT:T0&gt; &lt;FLOAT:SB0&gt; &lt;FLOAT:SB1&gt; &lt;FLOAT:SM0&gt; &lt;FLOAT:SM1&gt;</code> | Runs debug europa generate laserlut <UINT:IB0> <UINT:IM0> <UINT:T0> <FLOAT:SB0> <FLOAT:SB1> <FLOAT:SM0> <FLOAT:SM1> |
+| 254 | <code>debug europa get laserlut</code> | Runs debug europa get laserlut |
+| 255 | <code>debug europa dump laserlut</code> | Runs debug europa dump laserlut |
+| 256 | <code>debug europa get fine { &lt;UINT:count&gt; }</code> | Runs debug europa get fine { <UINT:count> } |
+| 257 | <code>debug europa get laserinfo { &lt;UINT:extra&gt; }</code> | Runs debug europa get laserinfo { <UINT:extra> } |
+| 258 | <code>debug europa generate laserlut2 data &lt;UINT:index&gt; &lt;INT:temp&gt; &lt;FLOAT:bias&gt; &lt;FLOAT:mod&gt;</code> | Runs debug europa generate laserlut2 data <UINT:index> <INT:temp> <FLOAT:bias> <FLOAT:mod> |
+| 259 | <code>debug europa generate laserlut2 clear</code> | Runs debug europa generate laserlut2 clear |
+| 260 | <code>debug europa generate laserlut2 calc { &lt;UINT:Tchop&gt; }</code> | Runs debug europa generate laserlut2 calc { <UINT:Tchop> } |
+| 261 | <code>debug europa cal laserlut data &lt;UINT:index&gt;</code> | Runs debug europa cal laserlut data <UINT:index> |
+| 262 | <code>debug europa cal laserlut clear</code> | Runs debug europa cal laserlut clear |
+| 263 | <code>debug europa cal laserlut calc { &lt;UINT:Tchop&gt; }</code> | Runs debug europa cal laserlut calc { <UINT:Tchop> } |
+| 264 | <code>debug ext-mdio c22 init &lt;UINT:set&gt; &lt;UINT:port&gt; &lt;UINT:phyid&gt;</code> | Runs debug ext-mdio c22 init <UINT:set> <UINT:port> <UINT:phyid> |
+| 265 | <code>debug ext-mdio c22 set &lt;UINT:reg&gt; &lt;UINT:value&gt;</code> | Runs debug ext-mdio c22 set <UINT:reg> <UINT:value> |
+| 266 | <code>debug ext-mdio c22 get &lt;UINT:reg&gt;</code> | Runs debug ext-mdio c22 get <UINT:reg> |
+| 267 | <code>debug ext-67c set &lt;UINT:reg&gt; &lt;UINT:value&gt;</code> | Runs debug ext-67c set <UINT:reg> <UINT:value> |
+| 268 | <code>debug ext-67c get &lt;UINT:reg&gt;</code> | Runs debug ext-67c get <UINT:reg> |
+| 269 | <code>debug ext-mdio c45 init &lt;UINT:set&gt; &lt;UINT:port&gt; &lt;UINT:phyid&gt;</code> | Runs debug ext-mdio c45 init <UINT:set> <UINT:port> <UINT:phyid> |
+| 270 | <code>debug ext-mdio c45 set &lt;UINT:dev&gt; &lt;UINT:reg&gt; &lt;UINT:value&gt;</code> | Runs debug ext-mdio c45 set <UINT:dev> <UINT:reg> <UINT:value> |
+| 271 | <code>debug ext-mdio c45 get &lt;UINT:dev&gt; &lt;UINT:reg&gt;</code> | Runs debug ext-mdio c45 get <UINT:dev> <UINT:reg> |
+| 272 | <code>debug i2c read-test port &lt;UINT:port&gt; dev &lt;UINT:dev_id&gt; reg &lt;UINT:register&gt; data &lt;UINT:data&gt; count &lt;UINT:count&gt;</code> | Runs debug i2c read-test port <UINT:port> dev <UINT:dev_id> reg <UINT:register> data <UINT:data> count <UINT:count> |
+| 273 | <code>debug i2c read-write-test port &lt;UINT:port&gt; dev &lt;UINT:dev_id&gt; reg &lt;UINT:register&gt; data &lt;UINT:data&gt; count &lt;UINT:count&gt;</code> | Runs debug i2c read-write-test port <UINT:port> dev <UINT:dev_id> reg <UINT:register> data <UINT:data> count <UINT:count> |
+| 274 | <code>debug i2c read-write-test port &lt;UINT:port&gt; dev &lt;UINT:dev_id&gt; reg &lt;UINT:register&gt; data &lt;UINT:data&gt; len &lt;UINT:len&gt; count &lt;UINT:count&gt;</code> | Runs debug i2c read-write-test port <UINT:port> dev <UINT:dev_id> reg <UINT:register> data <UINT:data> len <UINT:len> count <UINT:count> |
+| 275 | <code>debug i2c curr-read-write-test port &lt;UINT:port&gt; dev &lt;UINT:dev_id&gt; reg &lt;UINT:register&gt; data &lt;UINT:data&gt; len &lt;UINT:len&gt; count &lt;UINT:count&gt;</code> | Runs debug i2c curr-read-write-test port <UINT:port> dev <UINT:dev_id> reg <UINT:register> data <UINT:data> len <UINT:len> count <UINT:count> |
 
-示例：
+Examples:
 
 ```
 debug get version
-debug get phy 1 0        # 读 PHY1 寄存器 0
-register get 0x1000     # 读交换核心寄存器
+debug get phy 1 0        # read PHY1 register 0
+register get 0x1000     # read switch core register
 ```
 
-## reg（4 条）
+## reg(4 commands)
 
 Register access: read/write switch-core registers by address.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>register set &lt;UINT:address&gt; &lt;UINT:value&gt;</code> | set configuration (address, value) |
 | 2 | <code>register get &lt;UINT:address&gt; { &lt;UINT:words&gt; }</code> | query configuration (address, words) |
 | 3 | <code>register get &lt;UINT:address&gt; times &lt;UINT:words&gt;</code> | query time (address, words) |
 | 4 | <code>register get all</code> | query configuration |
 
-示例：
+Examples:
 
 ```
 register get 0x1000
 register set 0x1000 0x00000001
 ```
 
-## rg（554 条）
+## rg(554 commands)
 
 RG engine: L3 routing, NAT, PPPoE and tunnel tables.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>rg get version</code> | query version |
 | 2 | <code>rg init</code> | init configuration |
@@ -2525,37 +2544,37 @@ RG engine: L3 routing, NAT, PPPoE and tunnel tables.
 | 527 | <code>rg del vlanGroupMacLimit groupIndex &lt;UINT:groupIndex&gt; vlan &lt;UINT:vlanId&gt;</code> | delete VLAN |
 | 528 | <code>rg del vlanGroupMacLimit groupIndex &lt;UINT:groupIndex&gt; vlan untag</code> | delete VLAN |
 | 529 | <code>rg del vlanGroupMacLimit groupIndex &lt;UINT:groupIndex&gt;</code> | delete VLAN |
-| 530 | <code>rg find vlanGroupMacLimit port &lt;UINT:port&gt; vlan &lt;UINT:vlanId&gt;</code> | 执行 rg find vlanGroupMacLimit port <UINT:port> vlan <UINT:vlanId> |
-| 531 | <code>rg find vlanGroupMacLimit port &lt;UINT:port&gt; vlan untag</code> | 执行 rg find vlanGroupMacLimit port <UINT:port> vlan untag |
+| 530 | <code>rg find vlanGroupMacLimit port &lt;UINT:port&gt; vlan &lt;UINT:vlanId&gt;</code> | Runs rg find vlanGroupMacLimit port <UINT:port> vlan <UINT:vlanId> |
+| 531 | <code>rg find vlanGroupMacLimit port &lt;UINT:port&gt; vlan untag</code> | Runs rg find vlanGroupMacLimit port <UINT:port> vlan untag |
 | 532 | <code>rg add flowHiPriEntry ipv6 sipEn &lt;UINT:sipEn&gt; sip &lt;IPV6ADDR:sip&gt; dipEn &lt;UINT:dipEn&gt; dip &lt;IPV6ADDR:dip&gt; sportEn &lt;UINT:sportEn&gt; sport &lt;UINT:sport&gt; dportEn &lt;UINT:dportEn&gt; dport &lt;UINT:dport&gt; l4PortoEn &lt;UINT:l4PortoEn&gt; l4Porto &lt;UINT:l4Porto&gt;</code> | add port (sip, dip, sport) |
 | 533 | <code>rg add flowHiPriEntry ipv6 sipEn &lt;UINT:sipEn&gt; sip &lt;IPV6ADDR:sip&gt; dipEn &lt;UINT:dipEn&gt; dip &lt;IPV6ADDR:dip&gt; sportEn &lt;UINT:sportEn&gt; sport &lt;UINT:sport&gt; dportEn &lt;UINT:dportEn&gt; dport &lt;UINT:dport&gt; l4PortoEn &lt;UINT:l4PortoEn&gt; l4Porto &lt;UINT:l4Porto&gt; assignFlowPriEn &lt;UINT:assignFlowPriEn&gt; flowPri &lt;UINT:flowPri&gt;</code> | add port (sip, dip, sport) |
 | 534 | <code>rg add flowHiPriEntry ipv4  sipEn &lt;UINT:sipEn&gt; sip &lt;IPV4ADDR:sip&gt; dipEn &lt;UINT:dipEn&gt; dip &lt;IPV4ADDR:dip&gt; sportEn &lt;UINT:sportEn&gt; sport &lt;UINT:sport&gt; dportEn &lt;UINT:dportEn&gt; dport &lt;UINT:dport&gt; l4PortoEn &lt;UINT:l4PortoEn&gt; l4Porto &lt;UINT:l4Porto&gt;</code> | add port (sip, dip, sport) |
 | 535 | <code>rg add flowHiPriEntry ipv4  sipEn &lt;UINT:sipEn&gt; sip &lt;IPV4ADDR:sip&gt; dipEn &lt;UINT:dipEn&gt; dip &lt;IPV4ADDR:dip&gt; sportEn &lt;UINT:sportEn&gt; sport &lt;UINT:sport&gt; dportEn &lt;UINT:dportEn&gt; dport &lt;UINT:dport&gt; l4PortoEn &lt;UINT:l4PortoEn&gt; l4Porto &lt;UINT:l4Porto&gt; assignFlowPriEn &lt;UINT:assignFlowPriEn&gt; flowPri &lt;UINT:flowPri&gt;</code> | add port (sip, dip, sport) |
 | 536 | <code>rg del flowHiPriEntry index &lt;UINT:index&gt;</code> | delete configuration (index) |
-| 537 | <code>rg-asic set ttl-minus state ( enable &#124; disable )</code> | 执行 rg-asic set ttl-minus state ( enable | disable ) |
-| 538 | <code>rg-asic get ttl-minus state</code> | 执行 rg-asic get ttl-minus state |
-| 539 | <code>rg-asic set ttl-minus state ( enable &#124; disable )</code> | 执行 rg-asic set ttl-minus state ( enable | disable ) |
-| 540 | <code>rg-asic get ttl-minus state</code> | 执行 rg-asic get ttl-minus state |
-| 541 | <code>rg-asic init</code> | 执行 rg-asic init |
-| 542 | <code>rg-asic set netif &lt;UINT:index&gt; gateway-mac &lt;MACADDR:gmac&gt; ip &lt;IPV4ADDR:ip&gt; mtu &lt;UINT:mtu&gt; mtucheck state ( enable &#124; disable ) pppoeact state ( enable &#124; disable ) pppoesid &lt;UINT:sid&gt; denyipv4 state ( enable &#124; disable ) denyipv6 state ( enable &#124; disable ) ingressact &lt;UINT:ingressact&gt; egressact &lt;UINT:egressact&gt; allowpmask  ( &lt;PORT_LIST:ports&gt; &#124; all &#124; none ) allowextpmask ( all &#124; none &#124; &lt;PORT_LIST:ext&gt; )</code> | 执行 rg-asic set netif <UINT:index> gateway-mac <MACADDR:gmac> ip <IPV4ADDR:ip> mtu <UINT:mtu> mtucheck state ( enable | disable ) pppoeact state ( enable | disable ) pppoesid <UINT:sid> denyipv4 state ( enable | disable ) denyipv6 state ( enable | disable ) ingressact <UINT:ingressact> egressact <UINT:egressact> allowpmask  ( <PORT_LIST:ports> | all | none ) allowextpmask ( all | none | <PORT_LIST:ext> ) |
-| 543 | <code>rg-asic del netif &lt;UINT:index&gt;</code> | 执行 rg-asic del netif <UINT:index> |
-| 544 | <code>rg-asic del flowPath &lt;UINT:index&gt;</code> | 执行 rg-asic del flowPath <UINT:index> |
-| 545 | <code>rg-asic add flow path1 out_dmac_trans &lt;UINT:out_dmac_trans&gt; in_intf_idx &lt;UINT:in_intf_idx&gt; in_out_stream_idx_check_act &lt;UINT:in_out_stream_idx_check_act&gt; out_share_meter_act &lt;UINT:out_share_meter_act&gt; out_share_meter_idx &lt;UINT:out_share_meter_idx&gt; in_spa_check &lt;UINT:in_spa_check&gt; in_ctagif &lt;UINT:in_ctagif&gt; in_stagif &lt;UINT:in_stagif&gt; in_pppoeif &lt;UINT:in_pppoeif&gt; out_intf_idx &lt;UINT:out_intf_idx&gt; in_tos &lt;UINT:in_tos&gt; in_protocol &lt;UINT:in_protocol&gt; in_smac_lut_idx &lt;UINT:in_smac_lut_idx&gt; in_dmac_lut_idx &lt;UINT:in_dmac_lut_idx&gt; in_svlan_id &lt;UINT:in_svlan_id&gt; in_cvlan_id &lt;UINT:in_cvlan_id&gt; in_spa &lt;UINT:in_spa&gt; in_ext_spa &lt;UINT:in_ext_spa&gt; in_pppoe_sid &lt;UINT:in_pppoe_sid&gt; out_dmac_idx &lt;UINT:out_dmac_idx&gt; out_svid_format_act &lt;UINT:out_svid_format_act&gt; out_user_priority &lt;UINT:out_user_priority&gt; out_cvid_format_act &lt;UINT:out_cvid_format_act&gt; out_extra_tag_index &lt;UINT:out_extra_tag_index&gt; out_ext_portmask_idx &lt;UINT:out_ext_portmask_idx&gt; out_portmask &lt;UINT:out_portmask&gt; out_spri_format_act &lt;UINT:out_spri_format_act&gt; out_spri &lt;UINT:out_spri&gt; out_svlan_id &lt;UINT:out_svlan_id&gt; out_cpri_format_act &lt;UINT:out_cpri_format_act&gt; out_cpri &lt;UINT:out_cpri&gt; out_cvlan_id &lt;UINT:out_cvlan_id&gt; in_pppoe_sid_check &lt;UINT:in_pppoe_sid_check&gt; in_out_stream_idx &lt;UINT:in_out_stream_idx&gt; out_multiple_act &lt;UINT:out_multiple_act&gt; out_dscp_act &lt;UINT:out_dscp_act&gt; out_dscp &lt;UINT:out_dscp&gt; out_drop &lt;UINT:out_drop&gt; out_egress_cvid_act &lt;UINT:out_egress_cvid_act&gt; out_egress_svid_act &lt;UINT:out_egress_svid_act&gt; out_ctag_format_act &lt;UINT:out_ctag_format_act&gt; out_stag_format_act &lt;UINT:out_stag_format_act&gt; out_user_pri_act &lt;UINT:out_user_pri_act&gt; out_egress_port_to_vid_act &lt;UINT:out_egress_port_to_vid_act&gt; out_smac_trans &lt;UINT:out_smac_trans&gt; out_uc_lut_lookup &lt;UINT:out_uc_lut_lookup&gt; in_tos_check &lt;UINT:in_tos_check&gt; lock &lt;UINT:lock&gt;</code> | 执行 rg-asic add flow path1 out_dmac_trans <UINT:out_dmac_trans> in_intf_idx <UINT:in_intf_idx> in_out_stream_idx_check_act <UINT:in_out_stream_idx_check_act> out_share_meter_act <UINT:out_share_meter_act> out_share_meter_idx <UINT:out_share_meter_idx> in_spa_check <UINT:in_spa_check> in_ctagif <UINT:in_ctagif> in_stagif <UINT:in_stagif> in_pppoeif <UINT:in_pppoeif> out_intf_idx <UINT:out_intf_idx> in_tos <UINT:in_tos> in_protocol <UINT:in_protocol> in_smac_lut_idx <UINT:in_smac_lut_idx> in_dmac_lut_idx <UINT:in_dmac_lut_idx> in_svlan_id <UINT:in_svlan_id> in_cvlan_id <UINT:in_cvlan_id> in_spa <UINT:in_spa> in_ext_spa <UINT:in_ext_spa> in_pppoe_sid <UINT:in_pppoe_sid> out_dmac_idx <UINT:out_dmac_idx> out_svid_format_act <UINT:out_svid_format_act> out_user_priority <UINT:out_user_priority> out_cvid_format_act <UINT:out_cvid_format_act> out_extra_tag_index <UINT:out_extra_tag_index> out_ext_portmask_idx <UINT:out_ext_portmask_idx> out_portmask <UINT:out_portmask> out_spri_format_act <UINT:out_spri_format_act> out_spri <UINT:out_spri> out_svlan_id <UINT:out_svlan_id> out_cpri_format_act <UINT:out_cpri_format_act> out_cpri <UINT:out_cpri> out_cvlan_id <UINT:out_cvlan_id> in_pppoe_sid_check <UINT:in_pppoe_sid_check> in_out_stream_idx <UINT:in_out_stream_idx> out_multiple_act <UINT:out_multiple_act> out_dscp_act <UINT:out_dscp_act> out_dscp <UINT:out_dscp> out_drop <UINT:out_drop> out_egress_cvid_act <UINT:out_egress_cvid_act> out_egress_svid_act <UINT:out_egress_svid_act> out_ctag_format_act <UINT:out_ctag_format_act> out_stag_format_act <UINT:out_stag_format_act> out_user_pri_act <UINT:out_user_pri_act> out_egress_port_to_vid_act <UINT:out_egress_port_to_vid_act> out_smac_trans <UINT:out_smac_trans> out_uc_lut_lookup <UINT:out_uc_lut_lookup> in_tos_check <UINT:in_tos_check> lock <UINT:lock> |
-| 546 | <code>rg-asic add flow path2 in_stream_idx_check &lt;UINT:in_stream_idx_check&gt; in_spa_check &lt;UINT:in_spa_check&gt; in_ctagif &lt;UINT:in_ctagif&gt; in_stagif &lt;UINT:in_stagif&gt; in_pppoeif &lt;UINT:in_pppoeif&gt; out_intf_idx &lt;UINT:out_intf_idx&gt; in_tos &lt;UINT:in_tos&gt; in_protocol &lt;UINT:in_protocol&gt; in_smac_lut_idx &lt;UINT:in_smac_lut_idx&gt; in_dmac_lut_idx &lt;UINT:in_dmac_lut_idx&gt; in_svlan_id &lt;UINT:in_svlan_id&gt; in_cvlan_id &lt;UINT:in_cvlan_id&gt; in_spa &lt;UINT:in_spa&gt; in_ext_spa &lt;UINT:in_ext_spa&gt; in_pppoe_sid &lt;UINT:in_pppoe_sid&gt; out_svid_format_act &lt;UINT:out_svid_format_act&gt; out_user_priority &lt;UINT:out_user_priority&gt; out_cvid_format_act &lt;UINT:out_cvid_format_act&gt; out_extra_tag_index &lt;UINT:out_extra_tag_index&gt; out_ext_portmask_idx &lt;UINT:out_ext_portmask_idx&gt; out_portmask &lt;UINT:out_portmask&gt; out_spri_format_act &lt;UINT:out_spri_format_act&gt; out_spri &lt;UINT:out_spri&gt; out_svlan_id &lt;UINT:out_svlan_id&gt; out_cpri_format_act &lt;UINT:out_cpri_format_act&gt; out_cpri &lt;UINT:out_cpri&gt; out_cvlan_id &lt;UINT:out_cvlan_id&gt; in_pppoe_sid_check &lt;UINT:in_pppoe_sid_check&gt; in_stream_idx &lt;UINT:in_stream_idx&gt; out_dscp_act &lt;UINT:out_dscp_act&gt; out_dscp &lt;UINT:out_dscp&gt; out_egress_cvid_act &lt;UINT:out_egress_cvid_act&gt; out_egress_svid_act &lt;UINT:out_egress_svid_act&gt; out_ctag_format_act &lt;UINT:out_ctag_format_act&gt; out_stag_format_act &lt;UINT:out_stag_format_act&gt; out_user_pri_act &lt;UINT:out_user_pri_act&gt; out_egress_port_to_vid_act &lt;UINT:out_egress_port_to_vid_act&gt; out_smac_trans &lt;UINT:out_smac_trans&gt; in_tos_check &lt;UINT:in_tos_check&gt; lock &lt;UINT:lock&gt;</code> | 执行 rg-asic add flow path2 in_stream_idx_check <UINT:in_stream_idx_check> in_spa_check <UINT:in_spa_check> in_ctagif <UINT:in_ctagif> in_stagif <UINT:in_stagif> in_pppoeif <UINT:in_pppoeif> out_intf_idx <UINT:out_intf_idx> in_tos <UINT:in_tos> in_protocol <UINT:in_protocol> in_smac_lut_idx <UINT:in_smac_lut_idx> in_dmac_lut_idx <UINT:in_dmac_lut_idx> in_svlan_id <UINT:in_svlan_id> in_cvlan_id <UINT:in_cvlan_id> in_spa <UINT:in_spa> in_ext_spa <UINT:in_ext_spa> in_pppoe_sid <UINT:in_pppoe_sid> out_svid_format_act <UINT:out_svid_format_act> out_user_priority <UINT:out_user_priority> out_cvid_format_act <UINT:out_cvid_format_act> out_extra_tag_index <UINT:out_extra_tag_index> out_ext_portmask_idx <UINT:out_ext_portmask_idx> out_portmask <UINT:out_portmask> out_spri_format_act <UINT:out_spri_format_act> out_spri <UINT:out_spri> out_svlan_id <UINT:out_svlan_id> out_cpri_format_act <UINT:out_cpri_format_act> out_cpri <UINT:out_cpri> out_cvlan_id <UINT:out_cvlan_id> in_pppoe_sid_check <UINT:in_pppoe_sid_check> in_stream_idx <UINT:in_stream_idx> out_dscp_act <UINT:out_dscp_act> out_dscp <UINT:out_dscp> out_egress_cvid_act <UINT:out_egress_cvid_act> out_egress_svid_act <UINT:out_egress_svid_act> out_ctag_format_act <UINT:out_ctag_format_act> out_stag_format_act <UINT:out_stag_format_act> out_user_pri_act <UINT:out_user_pri_act> out_egress_port_to_vid_act <UINT:out_egress_port_to_vid_act> out_smac_trans <UINT:out_smac_trans> in_tos_check <UINT:in_tos_check> lock <UINT:lock> |
-| 547 | <code>rg-asic add flow path3 igr_svid &lt;UINT:igr_svid&gt; igr_cvid &lt;UINT:igr_cvid&gt; lut_da_idx &lt;UINT:lut_da_idx&gt; out_dmac_trans &lt;UINT:out_dmac_trans&gt; in_intf_idx &lt;UINT:in_intf_idx&gt; out_stream_idx_act &lt;UINT:out_stream_idx_act&gt; out_share_meter_act &lt;UINT:out_share_meter_act&gt; out_share_meter_idx &lt;UINT:out_share_meter_idx&gt; in_ipv4_or_ipv6 &lt;UINT:in_ipv4_or_ipv6&gt; in_ctagif &lt;UINT:in_ctagif&gt; in_stagif &lt;UINT:in_stagif&gt; in_pppoeif &lt;UINT:in_pppoeif&gt; out_intf_idx &lt;UINT:out_intf_idx&gt; in_tos &lt;UINT:in_tos&gt; in_src_ipv4_or_ipv6_hash &lt;UINT:in_src_ipv4_or_ipv6_hash&gt; in_dst_ipv4_or_ipv6_hash &lt;UINT:in_dst_ipv4_or_ipv6_hash&gt; in_l4_src_port &lt;UINT:in_l4_src_port&gt; in_l4_dst_port &lt;UINT:in_l4_dst_port&gt; out_dmac_idx &lt;UINT:out_dmac_idx&gt; out_svid_format_act &lt;UINT:out_svid_format_act&gt; out_user_priority &lt;UINT:out_user_priority&gt; out_cvid_format_act &lt;UINT:out_cvid_format_act&gt; out_extra_tag_index &lt;UINT:out_extra_tag_index&gt; out_ext_portmask_idx &lt;UINT:out_ext_portmask_idx&gt; out_portmask &lt;UINT:out_portmask&gt; out_spri_format_act &lt;UINT:out_spri_format_act&gt; out_spri &lt;UINT:out_spri&gt; out_svlan_id &lt;UINT:out_svlan_id&gt; out_cpri_format_act &lt;UINT:out_cpri_format_act&gt; out_cpri &lt;UINT:out_cpri&gt; out_cvlan_id &lt;UINT:out_cvlan_id&gt; in_pppoe_sid_check &lt;UINT:in_pppoe_sid_check&gt; out_stream_idx &lt;UINT:out_stream_idx&gt; out_multiple_act &lt;UINT:out_multiple_act&gt; out_dscp_act &lt;UINT:out_dscp_act&gt; out_dscp &lt;UINT:out_dscp&gt; out_drop &lt;UINT:out_drop&gt; out_egress_cvid_act &lt;UINT:out_egress_cvid_act&gt; out_egress_svid_act &lt;UINT:out_egress_svid_act&gt; out_ctag_format_act &lt;UINT:out_ctag_format_act&gt; out_stag_format_act &lt;UINT:out_stag_format_act&gt; out_user_pri_act &lt;UINT:out_user_pri_act&gt; out_egress_port_to_vid_act &lt;UINT:out_egress_port_to_vid_act&gt; out_smac_trans &lt;UINT:out_smac_trans&gt; out_uc_lut_lookup &lt;UINT:out_uc_lut_lookup&gt; in_l4proto &lt;UINT:in_l4proto&gt; in_tos_check &lt;UINT:in_tos_check&gt; lock &lt;UINT:lock&gt;</code> | 执行 rg-asic add flow path3 igr_svid <UINT:igr_svid> igr_cvid <UINT:igr_cvid> lut_da_idx <UINT:lut_da_idx> out_dmac_trans <UINT:out_dmac_trans> in_intf_idx <UINT:in_intf_idx> out_stream_idx_act <UINT:out_stream_idx_act> out_share_meter_act <UINT:out_share_meter_act> out_share_meter_idx <UINT:out_share_meter_idx> in_ipv4_or_ipv6 <UINT:in_ipv4_or_ipv6> in_ctagif <UINT:in_ctagif> in_stagif <UINT:in_stagif> in_pppoeif <UINT:in_pppoeif> out_intf_idx <UINT:out_intf_idx> in_tos <UINT:in_tos> in_src_ipv4_or_ipv6_hash <UINT:in_src_ipv4_or_ipv6_hash> in_dst_ipv4_or_ipv6_hash <UINT:in_dst_ipv4_or_ipv6_hash> in_l4_src_port <UINT:in_l4_src_port> in_l4_dst_port <UINT:in_l4_dst_port> out_dmac_idx <UINT:out_dmac_idx> out_svid_format_act <UINT:out_svid_format_act> out_user_priority <UINT:out_user_priority> out_cvid_format_act <UINT:out_cvid_format_act> out_extra_tag_index <UINT:out_extra_tag_index> out_ext_portmask_idx <UINT:out_ext_portmask_idx> out_portmask <UINT:out_portmask> out_spri_format_act <UINT:out_spri_format_act> out_spri <UINT:out_spri> out_svlan_id <UINT:out_svlan_id> out_cpri_format_act <UINT:out_cpri_format_act> out_cpri <UINT:out_cpri> out_cvlan_id <UINT:out_cvlan_id> in_pppoe_sid_check <UINT:in_pppoe_sid_check> out_stream_idx <UINT:out_stream_idx> out_multiple_act <UINT:out_multiple_act> out_dscp_act <UINT:out_dscp_act> out_dscp <UINT:out_dscp> out_drop <UINT:out_drop> out_egress_cvid_act <UINT:out_egress_cvid_act> out_egress_svid_act <UINT:out_egress_svid_act> out_ctag_format_act <UINT:out_ctag_format_act> out_stag_format_act <UINT:out_stag_format_act> out_user_pri_act <UINT:out_user_pri_act> out_egress_port_to_vid_act <UINT:out_egress_port_to_vid_act> out_smac_trans <UINT:out_smac_trans> out_uc_lut_lookup <UINT:out_uc_lut_lookup> in_l4proto <UINT:in_l4proto> in_tos_check <UINT:in_tos_check> lock <UINT:lock> |
-| 548 | <code>rg-asic add flow path4 igr_svid &lt;UINT:igr_svid&gt; igr_cvid &lt;UINT:igr_cvid&gt; lut_da_idx &lt;UINT:lut_da_idx&gt; in_intf_idx &lt;UINT:in_intf_idx&gt; in_ipv4_or_ipv6 &lt;UINT:in_ipv4_or_ipv6&gt; in_ctagif &lt;UINT:in_ctagif&gt; in_stagif &lt;UINT:in_stagif&gt; in_pppoeif &lt;UINT:in_pppoeif&gt; out_intf_idx &lt;UINT:out_intf_idx&gt; in_tos &lt;UINT:in_tos&gt; in_src_ipv4_or_ipv6_hash &lt;UINT:in_src_ipv4_or_ipv6_hash&gt; in_dst_ipv4_or_ipv6_hash &lt;UINT:in_dst_ipv4_or_ipv6_hash&gt; in_l4_src_port &lt;UINT:in_l4_src_port&gt; in_l4_dst_port &lt;UINT:in_l4_dst_port&gt; out_svid_format_act &lt;UINT:out_svid_format_act&gt; out_user_priority &lt;UINT:out_user_priority&gt; out_cvid_format_act &lt;UINT:out_cvid_format_act&gt; out_extra_tag_index &lt;UINT:out_extra_tag_index&gt; out_ext_portmask_idx &lt;UINT:out_ext_portmask_idx&gt; out_portmask &lt;UINT:out_portmask&gt; out_spri_format_act &lt;UINT:out_spri_format_act&gt; out_spri &lt;UINT:out_spri&gt; out_svlan_id &lt;UINT:out_svlan_id&gt; out_cpri_format_act &lt;UINT:out_cpri_format_act&gt; out_cpri &lt;UINT:out_cpri&gt; out_cvlan_id &lt;UINT:out_cvlan_id&gt; in_pppoe_sid_check &lt;UINT:in_pppoe_sid_check&gt; out_dscp_act &lt;UINT:out_dscp_act&gt; out_dscp &lt;UINT:out_dscp&gt; out_egress_cvid_act &lt;UINT:out_egress_cvid_act&gt; out_egress_svid_act &lt;UINT:out_egress_svid_act&gt; out_ctag_format_act &lt;UINT:out_ctag_format_act&gt; out_stag_format_act &lt;UINT:out_stag_format_act&gt; out_user_pri_act &lt;UINT:out_user_pri_act&gt; out_egress_port_to_vid_act &lt;UINT:out_egress_port_to_vid_act&gt; out_smac_trans &lt;UINT:out_smac_trans&gt; in_l4proto &lt;UINT:in_l4proto&gt; in_tos_check &lt;UINT:in_tos_check&gt; lock &lt;UINT:lock&gt;</code> | 执行 rg-asic add flow path4 igr_svid <UINT:igr_svid> igr_cvid <UINT:igr_cvid> lut_da_idx <UINT:lut_da_idx> in_intf_idx <UINT:in_intf_idx> in_ipv4_or_ipv6 <UINT:in_ipv4_or_ipv6> in_ctagif <UINT:in_ctagif> in_stagif <UINT:in_stagif> in_pppoeif <UINT:in_pppoeif> out_intf_idx <UINT:out_intf_idx> in_tos <UINT:in_tos> in_src_ipv4_or_ipv6_hash <UINT:in_src_ipv4_or_ipv6_hash> in_dst_ipv4_or_ipv6_hash <UINT:in_dst_ipv4_or_ipv6_hash> in_l4_src_port <UINT:in_l4_src_port> in_l4_dst_port <UINT:in_l4_dst_port> out_svid_format_act <UINT:out_svid_format_act> out_user_priority <UINT:out_user_priority> out_cvid_format_act <UINT:out_cvid_format_act> out_extra_tag_index <UINT:out_extra_tag_index> out_ext_portmask_idx <UINT:out_ext_portmask_idx> out_portmask <UINT:out_portmask> out_spri_format_act <UINT:out_spri_format_act> out_spri <UINT:out_spri> out_svlan_id <UINT:out_svlan_id> out_cpri_format_act <UINT:out_cpri_format_act> out_cpri <UINT:out_cpri> out_cvlan_id <UINT:out_cvlan_id> in_pppoe_sid_check <UINT:in_pppoe_sid_check> out_dscp_act <UINT:out_dscp_act> out_dscp <UINT:out_dscp> out_egress_cvid_act <UINT:out_egress_cvid_act> out_egress_svid_act <UINT:out_egress_svid_act> out_ctag_format_act <UINT:out_ctag_format_act> out_stag_format_act <UINT:out_stag_format_act> out_user_pri_act <UINT:out_user_pri_act> out_egress_port_to_vid_act <UINT:out_egress_port_to_vid_act> out_smac_trans <UINT:out_smac_trans> in_l4proto <UINT:in_l4proto> in_tos_check <UINT:in_tos_check> lock <UINT:lock> |
-| 549 | <code>rg-asic add flow path5 igr_svid &lt;UINT:igr_svid&gt; igr_cvid &lt;UINT:igr_cvid&gt; in_intf_idx &lt;UINT:in_intf_idx&gt; out_stream_idx_act &lt;UINT:out_stream_idx_act&gt; out_share_meter_act &lt;UINT:out_share_meter_act&gt; out_share_meter_idx &lt;UINT:out_share_meter_idx&gt; in_ipv4_or_ipv6 &lt;UINT:in_ipv4_or_ipv6&gt; in_ctagif &lt;UINT:in_ctagif&gt; in_stagif &lt;UINT:in_stagif&gt; in_pppoeif &lt;UINT:in_pppoeif&gt; out_intf_idx &lt;UINT:out_intf_idx&gt; in_tos &lt;UINT:in_tos&gt; in_src_ipv4_or_ipv6_hash &lt;UINT:in_src_ipv4_or_ipv6_hash&gt; in_out_dst_ipv4_or_in_ipv6_hash &lt;UINT:in_out_dst_ipv4_or_in_ipv6_hash&gt; in_l4_src_port &lt;UINT:in_l4_src_port&gt; in_l4_dst_port &lt;UINT:in_l4_dst_port&gt; out_dmac_idx &lt;UINT:out_dmac_idx&gt; out_svid_format_act &lt;UINT:out_svid_format_act&gt; out_user_priority &lt;UINT:out_user_priority&gt; out_cvid_format_act &lt;UINT:out_cvid_format_act&gt; out_extra_tag_index &lt;UINT:out_extra_tag_index&gt; out_l4_port &lt;UINT:out_l4_port&gt; out_spri_format_act &lt;UINT:out_spri_format_act&gt; out_spri &lt;UINT:out_spri&gt; out_svlan_id &lt;UINT:out_svlan_id&gt; out_cpri_format_act &lt;UINT:out_cpri_format_act&gt; out_cpri &lt;UINT:out_cpri&gt; out_cvlan_id &lt;UINT:out_cvlan_id&gt; out_l4_direction &lt;UINT:out_l4_direction&gt; out_stream_idx &lt;UINT:out_stream_idx&gt; out_l4_act &lt;UINT:out_l4_act&gt; out_dscp_act &lt;UINT:out_dscp_act&gt; out_dscp &lt;UINT:out_dscp&gt; out_drop &lt;UINT:out_drop&gt; out_egress_cvid_act &lt;UINT:out_egress_cvid_act&gt; out_egress_svid_act &lt;UINT:out_egress_svid_act&gt; out_ctag_format_act &lt;UINT:out_ctag_format_act&gt; out_stag_format_act &lt;UINT:out_stag_format_act&gt; out_user_pri_act &lt;UINT:out_user_pri_act&gt; out_egress_port_to_vid_act &lt;UINT:out_egress_port_to_vid_act&gt; in_l4proto &lt;UINT:in_l4proto&gt; in_tos_check &lt;UINT:in_tos_check&gt; lock &lt;UINT:lock&gt;</code> | 执行 rg-asic add flow path5 igr_svid <UINT:igr_svid> igr_cvid <UINT:igr_cvid> in_intf_idx <UINT:in_intf_idx> out_stream_idx_act <UINT:out_stream_idx_act> out_share_meter_act <UINT:out_share_meter_act> out_share_meter_idx <UINT:out_share_meter_idx> in_ipv4_or_ipv6 <UINT:in_ipv4_or_ipv6> in_ctagif <UINT:in_ctagif> in_stagif <UINT:in_stagif> in_pppoeif <UINT:in_pppoeif> out_intf_idx <UINT:out_intf_idx> in_tos <UINT:in_tos> in_src_ipv4_or_ipv6_hash <UINT:in_src_ipv4_or_ipv6_hash> in_out_dst_ipv4_or_in_ipv6_hash <UINT:in_out_dst_ipv4_or_in_ipv6_hash> in_l4_src_port <UINT:in_l4_src_port> in_l4_dst_port <UINT:in_l4_dst_port> out_dmac_idx <UINT:out_dmac_idx> out_svid_format_act <UINT:out_svid_format_act> out_user_priority <UINT:out_user_priority> out_cvid_format_act <UINT:out_cvid_format_act> out_extra_tag_index <UINT:out_extra_tag_index> out_l4_port <UINT:out_l4_port> out_spri_format_act <UINT:out_spri_format_act> out_spri <UINT:out_spri> out_svlan_id <UINT:out_svlan_id> out_cpri_format_act <UINT:out_cpri_format_act> out_cpri <UINT:out_cpri> out_cvlan_id <UINT:out_cvlan_id> out_l4_direction <UINT:out_l4_direction> out_stream_idx <UINT:out_stream_idx> out_l4_act <UINT:out_l4_act> out_dscp_act <UINT:out_dscp_act> out_dscp <UINT:out_dscp> out_drop <UINT:out_drop> out_egress_cvid_act <UINT:out_egress_cvid_act> out_egress_svid_act <UINT:out_egress_svid_act> out_ctag_format_act <UINT:out_ctag_format_act> out_stag_format_act <UINT:out_stag_format_act> out_user_pri_act <UINT:out_user_pri_act> out_egress_port_to_vid_act <UINT:out_egress_port_to_vid_act> in_l4proto <UINT:in_l4proto> in_tos_check <UINT:in_tos_check> lock <UINT:lock> |
-| 550 | <code>rg-asic add flow path6 igr_svid &lt;UINT:igr_svid&gt; igr_cvid &lt;UINT:igr_cvid&gt; in_intf_idx &lt;UINT:in_intf_idx&gt; in_l4_src_port_check &lt;UINT:in_l4_src_port_check&gt; in_l4_dst_port_check &lt;UINT:in_l4_dst_port_check&gt; in_l2tp_tunnel_id_check &lt;UINT:in_l2tp_tunnel_id_check&gt; in_l2tp_session_id_check &lt;UINT:in_l2tp_session_id_check&gt; in_src_mac_check &lt;UINT:in_src_mac_check&gt; in_dst_mac_check &lt;UINT:in_dst_mac_check&gt; in_src_ip_check &lt;UINT:in_src_ip_check&gt; in_dst_ip_check &lt;UINT:in_dst_ip_check&gt; in_dsliteif &lt;UINT:in_dsliteif&gt; in_ctagif &lt;UINT:in_ctagif&gt; in_stagif &lt;UINT:in_stagif&gt; in_pppoeif &lt;UINT:in_pppoeif&gt; in_l2tpif &lt;UINT:in_l2tpif&gt; in_pptpif &lt;UINT:in_pptpif&gt; in_pppoe_sid_check &lt;UINT:in_pppoe_sid_check&gt; in_tos &lt;UINT:in_tos&gt; in_src_ipv4_or_ipv6_hash &lt;UINT:in_src_ipv4_or_ipv6_hash&gt; in_dst_ipv4_or_ipv6_hash &lt;UINT:in_dst_ipv4_or_ipv6_hash&gt; in_l4_src_port &lt;UINT:in_l4_src_port&gt; in_l4_dst_port &lt;UINT:in_l4_dst_port&gt; in_protocol &lt;UINT:in_protocol&gt; in_smac_lut_idx &lt;UINT:in_smac_lut_idx&gt; in_dmac_lut_idx &lt;UINT:in_dmac_lut_idx&gt; in_l2tp_tunnel_id &lt;UINT:in_l2tp_tunnel_id&gt; in_l2tp_session_id_or_in_gre_call_id &lt;UINT:in_l2tp_session_id_or_in_gre_call_id&gt; in_pppoe_sid &lt;UINT:in_pppoe_sid&gt; out_drop &lt;UINT:out_drop&gt; in_gre_call_id_check &lt;UINT:in_gre_call_id_check&gt; in_tos_check &lt;UINT:in_tos_check&gt; lock &lt;UINT:lock&gt;</code> | 执行 rg-asic add flow path6 igr_svid <UINT:igr_svid> igr_cvid <UINT:igr_cvid> in_intf_idx <UINT:in_intf_idx> in_l4_src_port_check <UINT:in_l4_src_port_check> in_l4_dst_port_check <UINT:in_l4_dst_port_check> in_l2tp_tunnel_id_check <UINT:in_l2tp_tunnel_id_check> in_l2tp_session_id_check <UINT:in_l2tp_session_id_check> in_src_mac_check <UINT:in_src_mac_check> in_dst_mac_check <UINT:in_dst_mac_check> in_src_ip_check <UINT:in_src_ip_check> in_dst_ip_check <UINT:in_dst_ip_check> in_dsliteif <UINT:in_dsliteif> in_ctagif <UINT:in_ctagif> in_stagif <UINT:in_stagif> in_pppoeif <UINT:in_pppoeif> in_l2tpif <UINT:in_l2tpif> in_pptpif <UINT:in_pptpif> in_pppoe_sid_check <UINT:in_pppoe_sid_check> in_tos <UINT:in_tos> in_src_ipv4_or_ipv6_hash <UINT:in_src_ipv4_or_ipv6_hash> in_dst_ipv4_or_ipv6_hash <UINT:in_dst_ipv4_or_ipv6_hash> in_l4_src_port <UINT:in_l4_src_port> in_l4_dst_port <UINT:in_l4_dst_port> in_protocol <UINT:in_protocol> in_smac_lut_idx <UINT:in_smac_lut_idx> in_dmac_lut_idx <UINT:in_dmac_lut_idx> in_l2tp_tunnel_id <UINT:in_l2tp_tunnel_id> in_l2tp_session_id_or_in_gre_call_id <UINT:in_l2tp_session_id_or_in_gre_call_id> in_pppoe_sid <UINT:in_pppoe_sid> out_drop <UINT:out_drop> in_gre_call_id_check <UINT:in_gre_call_id_check> in_tos_check <UINT:in_tos_check> lock <UINT:lock> |
-| 551 | <code>rg-asic get flow { &lt;UINT:flow_idx&gt; }</code> | 执行 rg-asic get flow { <UINT:flow_idx> } |
-| 552 | <code>rg-asic get netif { &lt;UINT:netif_idx&gt; }</code> | 执行 rg-asic get netif { <UINT:netif_idx> } |
-| 553 | <code>rg-asic set ttl-minus state ( enable &#124; disable )</code> | 执行 rg-asic set ttl-minus state ( enable | disable ) |
-| 554 | <code>rg-asic get ttl-minus state</code> | 执行 rg-asic get ttl-minus state |
+| 537 | <code>rg-asic set ttl-minus state ( enable &#124; disable )</code> | Runs rg-asic set ttl-minus state ( enable | disable ) |
+| 538 | <code>rg-asic get ttl-minus state</code> | Runs rg-asic get ttl-minus state |
+| 539 | <code>rg-asic set ttl-minus state ( enable &#124; disable )</code> | Runs rg-asic set ttl-minus state ( enable | disable ) |
+| 540 | <code>rg-asic get ttl-minus state</code> | Runs rg-asic get ttl-minus state |
+| 541 | <code>rg-asic init</code> | Runs rg-asic init |
+| 542 | <code>rg-asic set netif &lt;UINT:index&gt; gateway-mac &lt;MACADDR:gmac&gt; ip &lt;IPV4ADDR:ip&gt; mtu &lt;UINT:mtu&gt; mtucheck state ( enable &#124; disable ) pppoeact state ( enable &#124; disable ) pppoesid &lt;UINT:sid&gt; denyipv4 state ( enable &#124; disable ) denyipv6 state ( enable &#124; disable ) ingressact &lt;UINT:ingressact&gt; egressact &lt;UINT:egressact&gt; allowpmask  ( &lt;PORT_LIST:ports&gt; &#124; all &#124; none ) allowextpmask ( all &#124; none &#124; &lt;PORT_LIST:ext&gt; )</code> | Runs rg-asic set netif <UINT:index> gateway-mac <MACADDR:gmac> ip <IPV4ADDR:ip> mtu <UINT:mtu> mtucheck state ( enable | disable ) pppoeact state ( enable | disable ) pppoesid <UINT:sid> denyipv4 state ( enable | disable ) denyipv6 state ( enable | disable ) ingressact <UINT:ingressact> egressact <UINT:egressact> allowpmask  ( <PORT_LIST:ports> | all | none ) allowextpmask ( all | none | <PORT_LIST:ext> ) |
+| 543 | <code>rg-asic del netif &lt;UINT:index&gt;</code> | Runs rg-asic del netif <UINT:index> |
+| 544 | <code>rg-asic del flowPath &lt;UINT:index&gt;</code> | Runs rg-asic del flowPath <UINT:index> |
+| 545 | <code>rg-asic add flow path1 out_dmac_trans &lt;UINT:out_dmac_trans&gt; in_intf_idx &lt;UINT:in_intf_idx&gt; in_out_stream_idx_check_act &lt;UINT:in_out_stream_idx_check_act&gt; out_share_meter_act &lt;UINT:out_share_meter_act&gt; out_share_meter_idx &lt;UINT:out_share_meter_idx&gt; in_spa_check &lt;UINT:in_spa_check&gt; in_ctagif &lt;UINT:in_ctagif&gt; in_stagif &lt;UINT:in_stagif&gt; in_pppoeif &lt;UINT:in_pppoeif&gt; out_intf_idx &lt;UINT:out_intf_idx&gt; in_tos &lt;UINT:in_tos&gt; in_protocol &lt;UINT:in_protocol&gt; in_smac_lut_idx &lt;UINT:in_smac_lut_idx&gt; in_dmac_lut_idx &lt;UINT:in_dmac_lut_idx&gt; in_svlan_id &lt;UINT:in_svlan_id&gt; in_cvlan_id &lt;UINT:in_cvlan_id&gt; in_spa &lt;UINT:in_spa&gt; in_ext_spa &lt;UINT:in_ext_spa&gt; in_pppoe_sid &lt;UINT:in_pppoe_sid&gt; out_dmac_idx &lt;UINT:out_dmac_idx&gt; out_svid_format_act &lt;UINT:out_svid_format_act&gt; out_user_priority &lt;UINT:out_user_priority&gt; out_cvid_format_act &lt;UINT:out_cvid_format_act&gt; out_extra_tag_index &lt;UINT:out_extra_tag_index&gt; out_ext_portmask_idx &lt;UINT:out_ext_portmask_idx&gt; out_portmask &lt;UINT:out_portmask&gt; out_spri_format_act &lt;UINT:out_spri_format_act&gt; out_spri &lt;UINT:out_spri&gt; out_svlan_id &lt;UINT:out_svlan_id&gt; out_cpri_format_act &lt;UINT:out_cpri_format_act&gt; out_cpri &lt;UINT:out_cpri&gt; out_cvlan_id &lt;UINT:out_cvlan_id&gt; in_pppoe_sid_check &lt;UINT:in_pppoe_sid_check&gt; in_out_stream_idx &lt;UINT:in_out_stream_idx&gt; out_multiple_act &lt;UINT:out_multiple_act&gt; out_dscp_act &lt;UINT:out_dscp_act&gt; out_dscp &lt;UINT:out_dscp&gt; out_drop &lt;UINT:out_drop&gt; out_egress_cvid_act &lt;UINT:out_egress_cvid_act&gt; out_egress_svid_act &lt;UINT:out_egress_svid_act&gt; out_ctag_format_act &lt;UINT:out_ctag_format_act&gt; out_stag_format_act &lt;UINT:out_stag_format_act&gt; out_user_pri_act &lt;UINT:out_user_pri_act&gt; out_egress_port_to_vid_act &lt;UINT:out_egress_port_to_vid_act&gt; out_smac_trans &lt;UINT:out_smac_trans&gt; out_uc_lut_lookup &lt;UINT:out_uc_lut_lookup&gt; in_tos_check &lt;UINT:in_tos_check&gt; lock &lt;UINT:lock&gt;</code> | Runs rg-asic add flow path1 out_dmac_trans <UINT:out_dmac_trans> in_intf_idx <UINT:in_intf_idx> in_out_stream_idx_check_act <UINT:in_out_stream_idx_check_act> out_share_meter_act <UINT:out_share_meter_act> out_share_meter_idx <UINT:out_share_meter_idx> in_spa_check <UINT:in_spa_check> in_ctagif <UINT:in_ctagif> in_stagif <UINT:in_stagif> in_pppoeif <UINT:in_pppoeif> out_intf_idx <UINT:out_intf_idx> in_tos <UINT:in_tos> in_protocol <UINT:in_protocol> in_smac_lut_idx <UINT:in_smac_lut_idx> in_dmac_lut_idx <UINT:in_dmac_lut_idx> in_svlan_id <UINT:in_svlan_id> in_cvlan_id <UINT:in_cvlan_id> in_spa <UINT:in_spa> in_ext_spa <UINT:in_ext_spa> in_pppoe_sid <UINT:in_pppoe_sid> out_dmac_idx <UINT:out_dmac_idx> out_svid_format_act <UINT:out_svid_format_act> out_user_priority <UINT:out_user_priority> out_cvid_format_act <UINT:out_cvid_format_act> out_extra_tag_index <UINT:out_extra_tag_index> out_ext_portmask_idx <UINT:out_ext_portmask_idx> out_portmask <UINT:out_portmask> out_spri_format_act <UINT:out_spri_format_act> out_spri <UINT:out_spri> out_svlan_id <UINT:out_svlan_id> out_cpri_format_act <UINT:out_cpri_format_act> out_cpri <UINT:out_cpri> out_cvlan_id <UINT:out_cvlan_id> in_pppoe_sid_check <UINT:in_pppoe_sid_check> in_out_stream_idx <UINT:in_out_stream_idx> out_multiple_act <UINT:out_multiple_act> out_dscp_act <UINT:out_dscp_act> out_dscp <UINT:out_dscp> out_drop <UINT:out_drop> out_egress_cvid_act <UINT:out_egress_cvid_act> out_egress_svid_act <UINT:out_egress_svid_act> out_ctag_format_act <UINT:out_ctag_format_act> out_stag_format_act <UINT:out_stag_format_act> out_user_pri_act <UINT:out_user_pri_act> out_egress_port_to_vid_act <UINT:out_egress_port_to_vid_act> out_smac_trans <UINT:out_smac_trans> out_uc_lut_lookup <UINT:out_uc_lut_lookup> in_tos_check <UINT:in_tos_check> lock <UINT:lock> |
+| 546 | <code>rg-asic add flow path2 in_stream_idx_check &lt;UINT:in_stream_idx_check&gt; in_spa_check &lt;UINT:in_spa_check&gt; in_ctagif &lt;UINT:in_ctagif&gt; in_stagif &lt;UINT:in_stagif&gt; in_pppoeif &lt;UINT:in_pppoeif&gt; out_intf_idx &lt;UINT:out_intf_idx&gt; in_tos &lt;UINT:in_tos&gt; in_protocol &lt;UINT:in_protocol&gt; in_smac_lut_idx &lt;UINT:in_smac_lut_idx&gt; in_dmac_lut_idx &lt;UINT:in_dmac_lut_idx&gt; in_svlan_id &lt;UINT:in_svlan_id&gt; in_cvlan_id &lt;UINT:in_cvlan_id&gt; in_spa &lt;UINT:in_spa&gt; in_ext_spa &lt;UINT:in_ext_spa&gt; in_pppoe_sid &lt;UINT:in_pppoe_sid&gt; out_svid_format_act &lt;UINT:out_svid_format_act&gt; out_user_priority &lt;UINT:out_user_priority&gt; out_cvid_format_act &lt;UINT:out_cvid_format_act&gt; out_extra_tag_index &lt;UINT:out_extra_tag_index&gt; out_ext_portmask_idx &lt;UINT:out_ext_portmask_idx&gt; out_portmask &lt;UINT:out_portmask&gt; out_spri_format_act &lt;UINT:out_spri_format_act&gt; out_spri &lt;UINT:out_spri&gt; out_svlan_id &lt;UINT:out_svlan_id&gt; out_cpri_format_act &lt;UINT:out_cpri_format_act&gt; out_cpri &lt;UINT:out_cpri&gt; out_cvlan_id &lt;UINT:out_cvlan_id&gt; in_pppoe_sid_check &lt;UINT:in_pppoe_sid_check&gt; in_stream_idx &lt;UINT:in_stream_idx&gt; out_dscp_act &lt;UINT:out_dscp_act&gt; out_dscp &lt;UINT:out_dscp&gt; out_egress_cvid_act &lt;UINT:out_egress_cvid_act&gt; out_egress_svid_act &lt;UINT:out_egress_svid_act&gt; out_ctag_format_act &lt;UINT:out_ctag_format_act&gt; out_stag_format_act &lt;UINT:out_stag_format_act&gt; out_user_pri_act &lt;UINT:out_user_pri_act&gt; out_egress_port_to_vid_act &lt;UINT:out_egress_port_to_vid_act&gt; out_smac_trans &lt;UINT:out_smac_trans&gt; in_tos_check &lt;UINT:in_tos_check&gt; lock &lt;UINT:lock&gt;</code> | Runs rg-asic add flow path2 in_stream_idx_check <UINT:in_stream_idx_check> in_spa_check <UINT:in_spa_check> in_ctagif <UINT:in_ctagif> in_stagif <UINT:in_stagif> in_pppoeif <UINT:in_pppoeif> out_intf_idx <UINT:out_intf_idx> in_tos <UINT:in_tos> in_protocol <UINT:in_protocol> in_smac_lut_idx <UINT:in_smac_lut_idx> in_dmac_lut_idx <UINT:in_dmac_lut_idx> in_svlan_id <UINT:in_svlan_id> in_cvlan_id <UINT:in_cvlan_id> in_spa <UINT:in_spa> in_ext_spa <UINT:in_ext_spa> in_pppoe_sid <UINT:in_pppoe_sid> out_svid_format_act <UINT:out_svid_format_act> out_user_priority <UINT:out_user_priority> out_cvid_format_act <UINT:out_cvid_format_act> out_extra_tag_index <UINT:out_extra_tag_index> out_ext_portmask_idx <UINT:out_ext_portmask_idx> out_portmask <UINT:out_portmask> out_spri_format_act <UINT:out_spri_format_act> out_spri <UINT:out_spri> out_svlan_id <UINT:out_svlan_id> out_cpri_format_act <UINT:out_cpri_format_act> out_cpri <UINT:out_cpri> out_cvlan_id <UINT:out_cvlan_id> in_pppoe_sid_check <UINT:in_pppoe_sid_check> in_stream_idx <UINT:in_stream_idx> out_dscp_act <UINT:out_dscp_act> out_dscp <UINT:out_dscp> out_egress_cvid_act <UINT:out_egress_cvid_act> out_egress_svid_act <UINT:out_egress_svid_act> out_ctag_format_act <UINT:out_ctag_format_act> out_stag_format_act <UINT:out_stag_format_act> out_user_pri_act <UINT:out_user_pri_act> out_egress_port_to_vid_act <UINT:out_egress_port_to_vid_act> out_smac_trans <UINT:out_smac_trans> in_tos_check <UINT:in_tos_check> lock <UINT:lock> |
+| 547 | <code>rg-asic add flow path3 igr_svid &lt;UINT:igr_svid&gt; igr_cvid &lt;UINT:igr_cvid&gt; lut_da_idx &lt;UINT:lut_da_idx&gt; out_dmac_trans &lt;UINT:out_dmac_trans&gt; in_intf_idx &lt;UINT:in_intf_idx&gt; out_stream_idx_act &lt;UINT:out_stream_idx_act&gt; out_share_meter_act &lt;UINT:out_share_meter_act&gt; out_share_meter_idx &lt;UINT:out_share_meter_idx&gt; in_ipv4_or_ipv6 &lt;UINT:in_ipv4_or_ipv6&gt; in_ctagif &lt;UINT:in_ctagif&gt; in_stagif &lt;UINT:in_stagif&gt; in_pppoeif &lt;UINT:in_pppoeif&gt; out_intf_idx &lt;UINT:out_intf_idx&gt; in_tos &lt;UINT:in_tos&gt; in_src_ipv4_or_ipv6_hash &lt;UINT:in_src_ipv4_or_ipv6_hash&gt; in_dst_ipv4_or_ipv6_hash &lt;UINT:in_dst_ipv4_or_ipv6_hash&gt; in_l4_src_port &lt;UINT:in_l4_src_port&gt; in_l4_dst_port &lt;UINT:in_l4_dst_port&gt; out_dmac_idx &lt;UINT:out_dmac_idx&gt; out_svid_format_act &lt;UINT:out_svid_format_act&gt; out_user_priority &lt;UINT:out_user_priority&gt; out_cvid_format_act &lt;UINT:out_cvid_format_act&gt; out_extra_tag_index &lt;UINT:out_extra_tag_index&gt; out_ext_portmask_idx &lt;UINT:out_ext_portmask_idx&gt; out_portmask &lt;UINT:out_portmask&gt; out_spri_format_act &lt;UINT:out_spri_format_act&gt; out_spri &lt;UINT:out_spri&gt; out_svlan_id &lt;UINT:out_svlan_id&gt; out_cpri_format_act &lt;UINT:out_cpri_format_act&gt; out_cpri &lt;UINT:out_cpri&gt; out_cvlan_id &lt;UINT:out_cvlan_id&gt; in_pppoe_sid_check &lt;UINT:in_pppoe_sid_check&gt; out_stream_idx &lt;UINT:out_stream_idx&gt; out_multiple_act &lt;UINT:out_multiple_act&gt; out_dscp_act &lt;UINT:out_dscp_act&gt; out_dscp &lt;UINT:out_dscp&gt; out_drop &lt;UINT:out_drop&gt; out_egress_cvid_act &lt;UINT:out_egress_cvid_act&gt; out_egress_svid_act &lt;UINT:out_egress_svid_act&gt; out_ctag_format_act &lt;UINT:out_ctag_format_act&gt; out_stag_format_act &lt;UINT:out_stag_format_act&gt; out_user_pri_act &lt;UINT:out_user_pri_act&gt; out_egress_port_to_vid_act &lt;UINT:out_egress_port_to_vid_act&gt; out_smac_trans &lt;UINT:out_smac_trans&gt; out_uc_lut_lookup &lt;UINT:out_uc_lut_lookup&gt; in_l4proto &lt;UINT:in_l4proto&gt; in_tos_check &lt;UINT:in_tos_check&gt; lock &lt;UINT:lock&gt;</code> | Runs rg-asic add flow path3 igr_svid <UINT:igr_svid> igr_cvid <UINT:igr_cvid> lut_da_idx <UINT:lut_da_idx> out_dmac_trans <UINT:out_dmac_trans> in_intf_idx <UINT:in_intf_idx> out_stream_idx_act <UINT:out_stream_idx_act> out_share_meter_act <UINT:out_share_meter_act> out_share_meter_idx <UINT:out_share_meter_idx> in_ipv4_or_ipv6 <UINT:in_ipv4_or_ipv6> in_ctagif <UINT:in_ctagif> in_stagif <UINT:in_stagif> in_pppoeif <UINT:in_pppoeif> out_intf_idx <UINT:out_intf_idx> in_tos <UINT:in_tos> in_src_ipv4_or_ipv6_hash <UINT:in_src_ipv4_or_ipv6_hash> in_dst_ipv4_or_ipv6_hash <UINT:in_dst_ipv4_or_ipv6_hash> in_l4_src_port <UINT:in_l4_src_port> in_l4_dst_port <UINT:in_l4_dst_port> out_dmac_idx <UINT:out_dmac_idx> out_svid_format_act <UINT:out_svid_format_act> out_user_priority <UINT:out_user_priority> out_cvid_format_act <UINT:out_cvid_format_act> out_extra_tag_index <UINT:out_extra_tag_index> out_ext_portmask_idx <UINT:out_ext_portmask_idx> out_portmask <UINT:out_portmask> out_spri_format_act <UINT:out_spri_format_act> out_spri <UINT:out_spri> out_svlan_id <UINT:out_svlan_id> out_cpri_format_act <UINT:out_cpri_format_act> out_cpri <UINT:out_cpri> out_cvlan_id <UINT:out_cvlan_id> in_pppoe_sid_check <UINT:in_pppoe_sid_check> out_stream_idx <UINT:out_stream_idx> out_multiple_act <UINT:out_multiple_act> out_dscp_act <UINT:out_dscp_act> out_dscp <UINT:out_dscp> out_drop <UINT:out_drop> out_egress_cvid_act <UINT:out_egress_cvid_act> out_egress_svid_act <UINT:out_egress_svid_act> out_ctag_format_act <UINT:out_ctag_format_act> out_stag_format_act <UINT:out_stag_format_act> out_user_pri_act <UINT:out_user_pri_act> out_egress_port_to_vid_act <UINT:out_egress_port_to_vid_act> out_smac_trans <UINT:out_smac_trans> out_uc_lut_lookup <UINT:out_uc_lut_lookup> in_l4proto <UINT:in_l4proto> in_tos_check <UINT:in_tos_check> lock <UINT:lock> |
+| 548 | <code>rg-asic add flow path4 igr_svid &lt;UINT:igr_svid&gt; igr_cvid &lt;UINT:igr_cvid&gt; lut_da_idx &lt;UINT:lut_da_idx&gt; in_intf_idx &lt;UINT:in_intf_idx&gt; in_ipv4_or_ipv6 &lt;UINT:in_ipv4_or_ipv6&gt; in_ctagif &lt;UINT:in_ctagif&gt; in_stagif &lt;UINT:in_stagif&gt; in_pppoeif &lt;UINT:in_pppoeif&gt; out_intf_idx &lt;UINT:out_intf_idx&gt; in_tos &lt;UINT:in_tos&gt; in_src_ipv4_or_ipv6_hash &lt;UINT:in_src_ipv4_or_ipv6_hash&gt; in_dst_ipv4_or_ipv6_hash &lt;UINT:in_dst_ipv4_or_ipv6_hash&gt; in_l4_src_port &lt;UINT:in_l4_src_port&gt; in_l4_dst_port &lt;UINT:in_l4_dst_port&gt; out_svid_format_act &lt;UINT:out_svid_format_act&gt; out_user_priority &lt;UINT:out_user_priority&gt; out_cvid_format_act &lt;UINT:out_cvid_format_act&gt; out_extra_tag_index &lt;UINT:out_extra_tag_index&gt; out_ext_portmask_idx &lt;UINT:out_ext_portmask_idx&gt; out_portmask &lt;UINT:out_portmask&gt; out_spri_format_act &lt;UINT:out_spri_format_act&gt; out_spri &lt;UINT:out_spri&gt; out_svlan_id &lt;UINT:out_svlan_id&gt; out_cpri_format_act &lt;UINT:out_cpri_format_act&gt; out_cpri &lt;UINT:out_cpri&gt; out_cvlan_id &lt;UINT:out_cvlan_id&gt; in_pppoe_sid_check &lt;UINT:in_pppoe_sid_check&gt; out_dscp_act &lt;UINT:out_dscp_act&gt; out_dscp &lt;UINT:out_dscp&gt; out_egress_cvid_act &lt;UINT:out_egress_cvid_act&gt; out_egress_svid_act &lt;UINT:out_egress_svid_act&gt; out_ctag_format_act &lt;UINT:out_ctag_format_act&gt; out_stag_format_act &lt;UINT:out_stag_format_act&gt; out_user_pri_act &lt;UINT:out_user_pri_act&gt; out_egress_port_to_vid_act &lt;UINT:out_egress_port_to_vid_act&gt; out_smac_trans &lt;UINT:out_smac_trans&gt; in_l4proto &lt;UINT:in_l4proto&gt; in_tos_check &lt;UINT:in_tos_check&gt; lock &lt;UINT:lock&gt;</code> | Runs rg-asic add flow path4 igr_svid <UINT:igr_svid> igr_cvid <UINT:igr_cvid> lut_da_idx <UINT:lut_da_idx> in_intf_idx <UINT:in_intf_idx> in_ipv4_or_ipv6 <UINT:in_ipv4_or_ipv6> in_ctagif <UINT:in_ctagif> in_stagif <UINT:in_stagif> in_pppoeif <UINT:in_pppoeif> out_intf_idx <UINT:out_intf_idx> in_tos <UINT:in_tos> in_src_ipv4_or_ipv6_hash <UINT:in_src_ipv4_or_ipv6_hash> in_dst_ipv4_or_ipv6_hash <UINT:in_dst_ipv4_or_ipv6_hash> in_l4_src_port <UINT:in_l4_src_port> in_l4_dst_port <UINT:in_l4_dst_port> out_svid_format_act <UINT:out_svid_format_act> out_user_priority <UINT:out_user_priority> out_cvid_format_act <UINT:out_cvid_format_act> out_extra_tag_index <UINT:out_extra_tag_index> out_ext_portmask_idx <UINT:out_ext_portmask_idx> out_portmask <UINT:out_portmask> out_spri_format_act <UINT:out_spri_format_act> out_spri <UINT:out_spri> out_svlan_id <UINT:out_svlan_id> out_cpri_format_act <UINT:out_cpri_format_act> out_cpri <UINT:out_cpri> out_cvlan_id <UINT:out_cvlan_id> in_pppoe_sid_check <UINT:in_pppoe_sid_check> out_dscp_act <UINT:out_dscp_act> out_dscp <UINT:out_dscp> out_egress_cvid_act <UINT:out_egress_cvid_act> out_egress_svid_act <UINT:out_egress_svid_act> out_ctag_format_act <UINT:out_ctag_format_act> out_stag_format_act <UINT:out_stag_format_act> out_user_pri_act <UINT:out_user_pri_act> out_egress_port_to_vid_act <UINT:out_egress_port_to_vid_act> out_smac_trans <UINT:out_smac_trans> in_l4proto <UINT:in_l4proto> in_tos_check <UINT:in_tos_check> lock <UINT:lock> |
+| 549 | <code>rg-asic add flow path5 igr_svid &lt;UINT:igr_svid&gt; igr_cvid &lt;UINT:igr_cvid&gt; in_intf_idx &lt;UINT:in_intf_idx&gt; out_stream_idx_act &lt;UINT:out_stream_idx_act&gt; out_share_meter_act &lt;UINT:out_share_meter_act&gt; out_share_meter_idx &lt;UINT:out_share_meter_idx&gt; in_ipv4_or_ipv6 &lt;UINT:in_ipv4_or_ipv6&gt; in_ctagif &lt;UINT:in_ctagif&gt; in_stagif &lt;UINT:in_stagif&gt; in_pppoeif &lt;UINT:in_pppoeif&gt; out_intf_idx &lt;UINT:out_intf_idx&gt; in_tos &lt;UINT:in_tos&gt; in_src_ipv4_or_ipv6_hash &lt;UINT:in_src_ipv4_or_ipv6_hash&gt; in_out_dst_ipv4_or_in_ipv6_hash &lt;UINT:in_out_dst_ipv4_or_in_ipv6_hash&gt; in_l4_src_port &lt;UINT:in_l4_src_port&gt; in_l4_dst_port &lt;UINT:in_l4_dst_port&gt; out_dmac_idx &lt;UINT:out_dmac_idx&gt; out_svid_format_act &lt;UINT:out_svid_format_act&gt; out_user_priority &lt;UINT:out_user_priority&gt; out_cvid_format_act &lt;UINT:out_cvid_format_act&gt; out_extra_tag_index &lt;UINT:out_extra_tag_index&gt; out_l4_port &lt;UINT:out_l4_port&gt; out_spri_format_act &lt;UINT:out_spri_format_act&gt; out_spri &lt;UINT:out_spri&gt; out_svlan_id &lt;UINT:out_svlan_id&gt; out_cpri_format_act &lt;UINT:out_cpri_format_act&gt; out_cpri &lt;UINT:out_cpri&gt; out_cvlan_id &lt;UINT:out_cvlan_id&gt; out_l4_direction &lt;UINT:out_l4_direction&gt; out_stream_idx &lt;UINT:out_stream_idx&gt; out_l4_act &lt;UINT:out_l4_act&gt; out_dscp_act &lt;UINT:out_dscp_act&gt; out_dscp &lt;UINT:out_dscp&gt; out_drop &lt;UINT:out_drop&gt; out_egress_cvid_act &lt;UINT:out_egress_cvid_act&gt; out_egress_svid_act &lt;UINT:out_egress_svid_act&gt; out_ctag_format_act &lt;UINT:out_ctag_format_act&gt; out_stag_format_act &lt;UINT:out_stag_format_act&gt; out_user_pri_act &lt;UINT:out_user_pri_act&gt; out_egress_port_to_vid_act &lt;UINT:out_egress_port_to_vid_act&gt; in_l4proto &lt;UINT:in_l4proto&gt; in_tos_check &lt;UINT:in_tos_check&gt; lock &lt;UINT:lock&gt;</code> | Runs rg-asic add flow path5 igr_svid <UINT:igr_svid> igr_cvid <UINT:igr_cvid> in_intf_idx <UINT:in_intf_idx> out_stream_idx_act <UINT:out_stream_idx_act> out_share_meter_act <UINT:out_share_meter_act> out_share_meter_idx <UINT:out_share_meter_idx> in_ipv4_or_ipv6 <UINT:in_ipv4_or_ipv6> in_ctagif <UINT:in_ctagif> in_stagif <UINT:in_stagif> in_pppoeif <UINT:in_pppoeif> out_intf_idx <UINT:out_intf_idx> in_tos <UINT:in_tos> in_src_ipv4_or_ipv6_hash <UINT:in_src_ipv4_or_ipv6_hash> in_out_dst_ipv4_or_in_ipv6_hash <UINT:in_out_dst_ipv4_or_in_ipv6_hash> in_l4_src_port <UINT:in_l4_src_port> in_l4_dst_port <UINT:in_l4_dst_port> out_dmac_idx <UINT:out_dmac_idx> out_svid_format_act <UINT:out_svid_format_act> out_user_priority <UINT:out_user_priority> out_cvid_format_act <UINT:out_cvid_format_act> out_extra_tag_index <UINT:out_extra_tag_index> out_l4_port <UINT:out_l4_port> out_spri_format_act <UINT:out_spri_format_act> out_spri <UINT:out_spri> out_svlan_id <UINT:out_svlan_id> out_cpri_format_act <UINT:out_cpri_format_act> out_cpri <UINT:out_cpri> out_cvlan_id <UINT:out_cvlan_id> out_l4_direction <UINT:out_l4_direction> out_stream_idx <UINT:out_stream_idx> out_l4_act <UINT:out_l4_act> out_dscp_act <UINT:out_dscp_act> out_dscp <UINT:out_dscp> out_drop <UINT:out_drop> out_egress_cvid_act <UINT:out_egress_cvid_act> out_egress_svid_act <UINT:out_egress_svid_act> out_ctag_format_act <UINT:out_ctag_format_act> out_stag_format_act <UINT:out_stag_format_act> out_user_pri_act <UINT:out_user_pri_act> out_egress_port_to_vid_act <UINT:out_egress_port_to_vid_act> in_l4proto <UINT:in_l4proto> in_tos_check <UINT:in_tos_check> lock <UINT:lock> |
+| 550 | <code>rg-asic add flow path6 igr_svid &lt;UINT:igr_svid&gt; igr_cvid &lt;UINT:igr_cvid&gt; in_intf_idx &lt;UINT:in_intf_idx&gt; in_l4_src_port_check &lt;UINT:in_l4_src_port_check&gt; in_l4_dst_port_check &lt;UINT:in_l4_dst_port_check&gt; in_l2tp_tunnel_id_check &lt;UINT:in_l2tp_tunnel_id_check&gt; in_l2tp_session_id_check &lt;UINT:in_l2tp_session_id_check&gt; in_src_mac_check &lt;UINT:in_src_mac_check&gt; in_dst_mac_check &lt;UINT:in_dst_mac_check&gt; in_src_ip_check &lt;UINT:in_src_ip_check&gt; in_dst_ip_check &lt;UINT:in_dst_ip_check&gt; in_dsliteif &lt;UINT:in_dsliteif&gt; in_ctagif &lt;UINT:in_ctagif&gt; in_stagif &lt;UINT:in_stagif&gt; in_pppoeif &lt;UINT:in_pppoeif&gt; in_l2tpif &lt;UINT:in_l2tpif&gt; in_pptpif &lt;UINT:in_pptpif&gt; in_pppoe_sid_check &lt;UINT:in_pppoe_sid_check&gt; in_tos &lt;UINT:in_tos&gt; in_src_ipv4_or_ipv6_hash &lt;UINT:in_src_ipv4_or_ipv6_hash&gt; in_dst_ipv4_or_ipv6_hash &lt;UINT:in_dst_ipv4_or_ipv6_hash&gt; in_l4_src_port &lt;UINT:in_l4_src_port&gt; in_l4_dst_port &lt;UINT:in_l4_dst_port&gt; in_protocol &lt;UINT:in_protocol&gt; in_smac_lut_idx &lt;UINT:in_smac_lut_idx&gt; in_dmac_lut_idx &lt;UINT:in_dmac_lut_idx&gt; in_l2tp_tunnel_id &lt;UINT:in_l2tp_tunnel_id&gt; in_l2tp_session_id_or_in_gre_call_id &lt;UINT:in_l2tp_session_id_or_in_gre_call_id&gt; in_pppoe_sid &lt;UINT:in_pppoe_sid&gt; out_drop &lt;UINT:out_drop&gt; in_gre_call_id_check &lt;UINT:in_gre_call_id_check&gt; in_tos_check &lt;UINT:in_tos_check&gt; lock &lt;UINT:lock&gt;</code> | Runs rg-asic add flow path6 igr_svid <UINT:igr_svid> igr_cvid <UINT:igr_cvid> in_intf_idx <UINT:in_intf_idx> in_l4_src_port_check <UINT:in_l4_src_port_check> in_l4_dst_port_check <UINT:in_l4_dst_port_check> in_l2tp_tunnel_id_check <UINT:in_l2tp_tunnel_id_check> in_l2tp_session_id_check <UINT:in_l2tp_session_id_check> in_src_mac_check <UINT:in_src_mac_check> in_dst_mac_check <UINT:in_dst_mac_check> in_src_ip_check <UINT:in_src_ip_check> in_dst_ip_check <UINT:in_dst_ip_check> in_dsliteif <UINT:in_dsliteif> in_ctagif <UINT:in_ctagif> in_stagif <UINT:in_stagif> in_pppoeif <UINT:in_pppoeif> in_l2tpif <UINT:in_l2tpif> in_pptpif <UINT:in_pptpif> in_pppoe_sid_check <UINT:in_pppoe_sid_check> in_tos <UINT:in_tos> in_src_ipv4_or_ipv6_hash <UINT:in_src_ipv4_or_ipv6_hash> in_dst_ipv4_or_ipv6_hash <UINT:in_dst_ipv4_or_ipv6_hash> in_l4_src_port <UINT:in_l4_src_port> in_l4_dst_port <UINT:in_l4_dst_port> in_protocol <UINT:in_protocol> in_smac_lut_idx <UINT:in_smac_lut_idx> in_dmac_lut_idx <UINT:in_dmac_lut_idx> in_l2tp_tunnel_id <UINT:in_l2tp_tunnel_id> in_l2tp_session_id_or_in_gre_call_id <UINT:in_l2tp_session_id_or_in_gre_call_id> in_pppoe_sid <UINT:in_pppoe_sid> out_drop <UINT:out_drop> in_gre_call_id_check <UINT:in_gre_call_id_check> in_tos_check <UINT:in_tos_check> lock <UINT:lock> |
+| 551 | <code>rg-asic get flow { &lt;UINT:flow_idx&gt; }</code> | Runs rg-asic get flow { <UINT:flow_idx> } |
+| 552 | <code>rg-asic get netif { &lt;UINT:netif_idx&gt; }</code> | Runs rg-asic get netif { <UINT:netif_idx> } |
+| 553 | <code>rg-asic set ttl-minus state ( enable &#124; disable )</code> | Runs rg-asic set ttl-minus state ( enable | disable ) |
+| 554 | <code>rg-asic get ttl-minus state</code> | Runs rg-asic get ttl-minus state |
 
-## rg_acl（208 条）
+## rg_acl(208 commands)
 
 Router-engine ACL for L3 traffic filtering and policy.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>rg show acl-filter</code> | show configuration |
 | 2 | <code>rg clear acl-filter</code> | clear configuration |
@@ -2766,11 +2785,11 @@ Router-engine ACL for L3 traffic filtering and policy.
 | 207 | <code>rg set classify-filter action direction downstream action_dscp &lt;UINT:dscp&gt;</code> | set action (dscp) |
 | 208 | <code>rg set classify-filter action direction downstream action_uni uniDecision &lt;UINT:uniDecision&gt; portmask &lt;HEX:portmask&gt;</code> | set action (portmask) |
 
-## l34（215 条）
+## l34(215 commands)
 
 L3/L4 forwarding: 5-tuple flow table, routing actions, TTL/checksum.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>l34 init</code> | init configuration |
 | 2 | <code>l34 reset table ( l3 &#124; pppoe &#124; nexthop &#124; interface &#124; external-ip &#124; arp &#124; naptr &#124; napt &#124; wan-type &#124; binding &#124; neighbor &#124; l3v6 &#124; flow )</code> | reset table |
@@ -2868,39 +2887,39 @@ L3/L4 forwarding: 5-tuple flow table, routing actions, TTL/checksum.
 | 94 | <code>l34 get arp-traffic-indicator index &lt;UINT:index&gt;</code> | query configuration (index) |
 | 95 | <code>l34 get arp-traffic-indicator</code> | query configuration |
 | 96 | <code>l34 reset arp-traffic-indicator ( table0 &#124; table1 )</code> | reset table |
-| 97 | <code>l34 select arp-traffic-indicator ( table0 &#124; table1 )</code> | 执行 l34 select arp-traffic-indicator ( table0 | table1 ) |
+| 97 | <code>l34 select arp-traffic-indicator ( table0 &#124; table1 )</code> | Runs l34 select arp-traffic-indicator ( table0 | table1 ) |
 | 98 | <code>l34 get l4-traffic-indicator index &lt;UINT:index&gt;</code> | query configuration (index) |
 | 99 | <code>l34 get l4-traffic-indicator</code> | query configuration |
 | 100 | <code>l34 reset l4-traffic-indicator ( table0 &#124; table1 )</code> | reset table |
-| 101 | <code>l34 select l4-traffic-indicator ( table0 &#124; table1 )</code> | 执行 l34 select l4-traffic-indicator ( table0 | table1 ) |
+| 101 | <code>l34 select l4-traffic-indicator ( table0 &#124; table1 )</code> | Runs l34 select l4-traffic-indicator ( table0 | table1 ) |
 | 102 | <code>l34 get flow-traffic-indicator index &lt;UINT:index&gt;</code> | query configuration (index) |
-| 103 | <code>debug l34 set hsb l2-bridge &lt;UINT:l2bridge&gt;</code> | 执行 debug l34 set hsb l2-bridge <UINT:l2bridge> |
-| 104 | <code>debug l34 set hsb ip-fragments &lt;UINT:is_fragments&gt;</code> | 执行 debug l34 set hsb ip-fragments <UINT:is_fragments> |
-| 105 | <code>debug l34 set hsb ip-more-fragments &lt;UINT:is_more&gt;</code> | 执行 debug l34 set hsb ip-more-fragments <UINT:is_more> |
-| 106 | <code>debug l34 set hsb l4-checksum-ok &lt;UINT:is_ok&gt;</code> | 执行 debug l34 set hsb l4-checksum-ok <UINT:is_ok> |
-| 107 | <code>debug l34 set hsb l3-checksum-ok &lt;UINT:is_ok&gt;</code> | 执行 debug l34 set hsb l3-checksum-ok <UINT:is_ok> |
-| 108 | <code>debug l34 set hsb direct-tx &lt;UINT:is_direct_tx&gt;</code> | 执行 debug l34 set hsb direct-tx <UINT:is_direct_tx> |
-| 109 | <code>debug l34 set hsb udp-no-chksum &lt;UINT:udp_no_chk&gt;</code> | 执行 debug l34 set hsb udp-no-chksum <UINT:udp_no_chk> |
-| 110 | <code>debug l34 set hsb parse-fail &lt;UINT:parse_fail&gt;</code> | 执行 debug l34 set hsb parse-fail <UINT:parse_fail> |
-| 111 | <code>debug l34 set hsb pppoe-if &lt;UINT:pppoe_if&gt;</code> | 执行 debug l34 set hsb pppoe-if <UINT:pppoe_if> |
-| 112 | <code>debug l34 set hsb svlan-if &lt;UINT:svlan_if&gt;</code> | 执行 debug l34 set hsb svlan-if <UINT:svlan_if> |
-| 113 | <code>debug l34 set hsb ttls &lt;UINT:ttls&gt;</code> | 执行 debug l34 set hsb ttls <UINT:ttls> |
-| 114 | <code>debug l34 set hsb pkt-type &lt;UINT:pkt_type&gt;</code> | 执行 debug l34 set hsb pkt-type <UINT:pkt_type> |
-| 115 | <code>debug l34 set hsb tcp-flag &lt;UINT:tcp_flag&gt;</code> | 执行 debug l34 set hsb tcp-flag <UINT:tcp_flag> |
-| 116 | <code>debug l34 set hsb cvlan-if &lt;UINT:cvlan_if&gt;</code> | 执行 debug l34 set hsb cvlan-if <UINT:cvlan_if> |
-| 117 | <code>debug l34 set hsb source-port &lt;UINT:spa&gt;</code> | 执行 debug l34 set hsb source-port <UINT:spa> |
-| 118 | <code>debug l34 set hsb cvid &lt;UINT:cvid&gt;</code> | 执行 debug l34 set hsb cvid <UINT:cvid> |
-| 119 | <code>debug l34 set hsb packet-length &lt;UINT:length&gt;</code> | 执行 debug l34 set hsb packet-length <UINT:length> |
-| 120 | <code>debug l34 set hsb dport &lt;UINT:dport&gt;</code> | 执行 debug l34 set hsb dport <UINT:dport> |
-| 121 | <code>debug l34 set hsb pppoe-id &lt;UINT:pppoe&gt;</code> | 执行 debug l34 set hsb pppoe-id <UINT:pppoe> |
-| 122 | <code>debug l34 set hsb dip &lt;IPV4ADDR:ip&gt;</code> | 执行 debug l34 set hsb dip <IPV4ADDR:ip> |
-| 123 | <code>debug l34 set hsb sip &lt;IPV4ADDR:ip&gt;</code> | 执行 debug l34 set hsb sip <IPV4ADDR:ip> |
-| 124 | <code>debug l34 set hsb sport &lt;UINT:sport&gt;</code> | 执行 debug l34 set hsb sport <UINT:sport> |
-| 125 | <code>debug l34 set hsb dmac &lt;MACADDR:mac&gt;</code> | 执行 debug l34 set hsb dmac <MACADDR:mac> |
-| 126 | <code>debug l34 get hsb</code> | 执行 debug l34 get hsb |
-| 127 | <code>debug l34 get hsa</code> | 执行 debug l34 get hsa |
-| 128 | <code>debug l34 set hsba log-mode &lt;UINT:mode&gt;</code> | 执行 debug l34 set hsba log-mode <UINT:mode> |
-| 129 | <code>debug l34 get hsba log-mode</code> | 执行 debug l34 get hsba log-mode |
+| 103 | <code>debug l34 set hsb l2-bridge &lt;UINT:l2bridge&gt;</code> | Runs debug l34 set hsb l2-bridge <UINT:l2bridge> |
+| 104 | <code>debug l34 set hsb ip-fragments &lt;UINT:is_fragments&gt;</code> | Runs debug l34 set hsb ip-fragments <UINT:is_fragments> |
+| 105 | <code>debug l34 set hsb ip-more-fragments &lt;UINT:is_more&gt;</code> | Runs debug l34 set hsb ip-more-fragments <UINT:is_more> |
+| 106 | <code>debug l34 set hsb l4-checksum-ok &lt;UINT:is_ok&gt;</code> | Runs debug l34 set hsb l4-checksum-ok <UINT:is_ok> |
+| 107 | <code>debug l34 set hsb l3-checksum-ok &lt;UINT:is_ok&gt;</code> | Runs debug l34 set hsb l3-checksum-ok <UINT:is_ok> |
+| 108 | <code>debug l34 set hsb direct-tx &lt;UINT:is_direct_tx&gt;</code> | Runs debug l34 set hsb direct-tx <UINT:is_direct_tx> |
+| 109 | <code>debug l34 set hsb udp-no-chksum &lt;UINT:udp_no_chk&gt;</code> | Runs debug l34 set hsb udp-no-chksum <UINT:udp_no_chk> |
+| 110 | <code>debug l34 set hsb parse-fail &lt;UINT:parse_fail&gt;</code> | Runs debug l34 set hsb parse-fail <UINT:parse_fail> |
+| 111 | <code>debug l34 set hsb pppoe-if &lt;UINT:pppoe_if&gt;</code> | Runs debug l34 set hsb pppoe-if <UINT:pppoe_if> |
+| 112 | <code>debug l34 set hsb svlan-if &lt;UINT:svlan_if&gt;</code> | Runs debug l34 set hsb svlan-if <UINT:svlan_if> |
+| 113 | <code>debug l34 set hsb ttls &lt;UINT:ttls&gt;</code> | Runs debug l34 set hsb ttls <UINT:ttls> |
+| 114 | <code>debug l34 set hsb pkt-type &lt;UINT:pkt_type&gt;</code> | Runs debug l34 set hsb pkt-type <UINT:pkt_type> |
+| 115 | <code>debug l34 set hsb tcp-flag &lt;UINT:tcp_flag&gt;</code> | Runs debug l34 set hsb tcp-flag <UINT:tcp_flag> |
+| 116 | <code>debug l34 set hsb cvlan-if &lt;UINT:cvlan_if&gt;</code> | Runs debug l34 set hsb cvlan-if <UINT:cvlan_if> |
+| 117 | <code>debug l34 set hsb source-port &lt;UINT:spa&gt;</code> | Runs debug l34 set hsb source-port <UINT:spa> |
+| 118 | <code>debug l34 set hsb cvid &lt;UINT:cvid&gt;</code> | Runs debug l34 set hsb cvid <UINT:cvid> |
+| 119 | <code>debug l34 set hsb packet-length &lt;UINT:length&gt;</code> | Runs debug l34 set hsb packet-length <UINT:length> |
+| 120 | <code>debug l34 set hsb dport &lt;UINT:dport&gt;</code> | Runs debug l34 set hsb dport <UINT:dport> |
+| 121 | <code>debug l34 set hsb pppoe-id &lt;UINT:pppoe&gt;</code> | Runs debug l34 set hsb pppoe-id <UINT:pppoe> |
+| 122 | <code>debug l34 set hsb dip &lt;IPV4ADDR:ip&gt;</code> | Runs debug l34 set hsb dip <IPV4ADDR:ip> |
+| 123 | <code>debug l34 set hsb sip &lt;IPV4ADDR:ip&gt;</code> | Runs debug l34 set hsb sip <IPV4ADDR:ip> |
+| 124 | <code>debug l34 set hsb sport &lt;UINT:sport&gt;</code> | Runs debug l34 set hsb sport <UINT:sport> |
+| 125 | <code>debug l34 set hsb dmac &lt;MACADDR:mac&gt;</code> | Runs debug l34 set hsb dmac <MACADDR:mac> |
+| 126 | <code>debug l34 get hsb</code> | Runs debug l34 get hsb |
+| 127 | <code>debug l34 get hsa</code> | Runs debug l34 get hsa |
+| 128 | <code>debug l34 set hsba log-mode &lt;UINT:mode&gt;</code> | Runs debug l34 set hsba log-mode <UINT:mode> |
+| 129 | <code>debug l34 get hsba log-mode</code> | Runs debug l34 get hsba log-mode |
 | 130 | <code>l34 get routing6</code> | query configuration |
 | 131 | <code>l34 get routing6 &lt;UINT:index&gt;</code> | query configuration (index) |
 | 132 | <code>l34 get neighbor</code> | query configuration |
@@ -2988,62 +3007,62 @@ L3/L4 forwarding: 5-tuple flow table, routing actions, TTL/checksum.
 | 214 | <code>l34 set arp-traffic-indicator dip ( enable &#124; disable )</code> | set configuration (on/off) |
 | 215 | <code>l34 get arp-traffic-indicator dip</code> | query configuration |
 
-## l34lite（44 条）
+## l34lite(44 commands)
 
 L3/L4 Lite: reduced flow-table mode.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
-| 1 | <code>l34 lite init</code> | 执行 l34 lite init |
-| 2 | <code>l34 ip link list</code> | 执行 l34 ip link list |
-| 3 | <code>l34 ip link list &lt;UINT:index&gt;</code> | 执行 l34 ip link list <UINT:index> |
-| 4 | <code>l34 ip link add netif &lt;UINT:index&gt; address &lt;MACADDR:macaddr&gt; type ( wan &#124; lan )</code> | 执行 l34 ip link add netif <UINT:index> address <MACADDR:macaddr> type ( wan | lan ) |
-| 5 | <code>l34 ip link set netif &lt;UINT:index&gt; vid &lt;UINT:vid&gt; default-pri &lt;UINT:pri&gt;</code> | 执行 l34 ip link set netif <UINT:index> vid <UINT:vid> default-pri <UINT:pri> |
-| 6 | <code>l34 ip link set netif &lt;UINT:index&gt; pppoe state disable</code> | 执行 l34 ip link set netif <UINT:index> pppoe state disable |
-| 7 | <code>l34 ip link set netif &lt;UINT:index&gt; pppoe state enable sessionId &lt;UINT:id&gt; pass-through ( enable &#124; disable )</code> | 执行 l34 ip link set netif <UINT:index> pppoe state enable sessionId <UINT:id> pass-through ( enable | disable ) |
-| 8 | <code>l34 ip link set netif &lt;UINT:index&gt; routing state ( disable &#124; enable )</code> | 执行 l34 ip link set netif <UINT:index> routing state ( disable | enable ) |
-| 9 | <code>l34 ip link set netif &lt;UINT:index&gt; mtu &lt;UINT:mtu&gt;</code> | 执行 l34 ip link set netif <UINT:index> mtu <UINT:mtu> |
-| 10 | <code>l34 ip addr set &lt;IPV4ADDR:ipaddr&gt;  prefix-len &lt;UINT:len&gt; dev &lt;UINT:netifId&gt;</code> | 执行 l34 ip addr set <IPV4ADDR:ipaddr>  prefix-len <UINT:len> dev <UINT:netifId> |
-| 11 | <code>l34 ip addr set &lt;IPV4ADDR:ipaddr&gt;  prefix-len &lt;UINT:len&gt; via &lt;MACADDR:macaddr&gt; dev &lt;UINT:netifId&gt;</code> | 执行 l34 ip addr set <IPV4ADDR:ipaddr>  prefix-len <UINT:len> via <MACADDR:macaddr> dev <UINT:netifId> |
-| 12 | <code>l34 ip link set netif &lt;UINT:index&gt; nat-type nat internal-ip &lt;IPV4ADDR:ipaddr&gt;</code> | 执行 l34 ip link set netif <UINT:index> nat-type nat internal-ip <IPV4ADDR:ipaddr> |
-| 13 | <code>l34 ip link set netif &lt;UINT:index&gt; nat-type ( local-public &#124; full-cone-napt &#124; restricted-napt &#124; port-restricted-napt )</code> | 执行 l34 ip link set netif <UINT:index> nat-type ( local-public | full-cone-napt | restricted-napt | port-restricted-napt ) |
-| 14 | <code>l34 ip link set netif &lt;UINT:index&gt; ( down &#124; up )</code> | 执行 l34 ip link set netif <UINT:index> ( down | up ) |
-| 15 | <code>l34 ip link del netif &lt;UINT:index&gt;</code> | 执行 l34 ip link del netif <UINT:index> |
-| 16 | <code>l34 ip neigh add &lt;IPV4ADDR:ipaddr&gt;  &lt;MACADDR:macaddr&gt;</code> | 执行 l34 ip neigh add <IPV4ADDR:ipaddr>  <MACADDR:macaddr> |
-| 17 | <code>l34 ip neigh list { &lt;IPV4ADDR:ipaddr&gt; }</code> | 执行 l34 ip neigh list { <IPV4ADDR:ipaddr> } |
-| 18 | <code>l34 ip neigh del &lt;IPV4ADDR:ipaddr&gt;</code> | 执行 l34 ip neigh del <IPV4ADDR:ipaddr> |
-| 19 | <code>l34 ip route add default &lt;MACADDR:macaddr&gt; dev &lt;UINT:netifId&gt;</code> | 执行 l34 ip route add default <MACADDR:macaddr> dev <UINT:netifId> |
-| 20 | <code>l34 ip route add &lt;IPV4ADDR:ipaddr&gt; prefix-len &lt;UINT:len&gt; via  &lt;MACADDR:macaddr&gt;  dev &lt;UINT:netifId&gt;</code> | 执行 l34 ip route add <IPV4ADDR:ipaddr> prefix-len <UINT:len> via  <MACADDR:macaddr>  dev <UINT:netifId> |
-| 21 | <code>l34 ip route add &lt;IPV4ADDR:ipaddr&gt; prefix-len &lt;UINT:len&gt; ( trap &#124; drop ) dev &lt;UINT:netifId&gt;</code> | 执行 l34 ip route add <IPV4ADDR:ipaddr> prefix-len <UINT:len> ( trap | drop ) dev <UINT:netifId> |
-| 22 | <code>l34 ip route list { &lt;UINT:index&gt; }</code> | 执行 l34 ip route list { <UINT:index> } |
-| 23 | <code>l34 ip route del &lt;IPV4ADDR:ipaddr&gt; prefix-len &lt;UINT:len&gt;</code> | 执行 l34 ip route del <IPV4ADDR:ipaddr> prefix-len <UINT:len> |
-| 24 | <code>l34 ip route del default</code> | 执行 l34 ip route del default |
-| 25 | <code>l34 conntrack add dir ( upsteram &#124; downstream ) srcip &lt;IPV4ADDR:sip&gt; srcport &lt;UINT:sport&gt; dstip &lt;IPV4ADDR:dip&gt; dstport &lt;UINT:dport&gt; proto ( tcp &#124; udp ) natip &lt;IPV4ADDR:nip&gt; natport &lt;UINT:nport&gt; priority &lt;UINT:pri&gt;</code> | 执行 l34 conntrack add dir ( upsteram | downstream ) srcip <IPV4ADDR:sip> srcport <UINT:sport> dstip <IPV4ADDR:dip> dstport <UINT:dport> proto ( tcp | udp ) natip <IPV4ADDR:nip> natport <UINT:nport> priority <UINT:pri> |
-| 26 | <code>l34 conntrack add dir ( upsteram &#124; downstream ) srcip &lt;IPV4ADDR:sip&gt; srcport &lt;UINT:sport&gt; dstip &lt;IPV4ADDR:dip&gt; dstport &lt;UINT:dport&gt; proto ( tcp &#124; udp ) natip &lt;IPV4ADDR:nip&gt; natport &lt;UINT:nport&gt;</code> | 执行 l34 conntrack add dir ( upsteram | downstream ) srcip <IPV4ADDR:sip> srcport <UINT:sport> dstip <IPV4ADDR:dip> dstport <UINT:dport> proto ( tcp | udp ) natip <IPV4ADDR:nip> natport <UINT:nport> |
-| 27 | <code>l34 conntrack get srcip &lt;IPV4ADDR:sip&gt; srcport &lt;UINT:sport&gt; dstip &lt;IPV4ADDR:dip&gt; dstport &lt;UINT:dport&gt; proto ( tcp &#124; udp )</code> | 执行 l34 conntrack get srcip <IPV4ADDR:sip> srcport <UINT:sport> dstip <IPV4ADDR:dip> dstport <UINT:dport> proto ( tcp | udp ) |
-| 28 | <code>l34 conntrack del  srcip &lt;IPV4ADDR:sip&gt; srcport &lt;UINT:sport&gt; dstip &lt;IPV4ADDR:dip&gt; dstport &lt;UINT:dport&gt; proto ( tcp &#124; udp )</code> | 执行 l34 conntrack del  srcip <IPV4ADDR:sip> srcport <UINT:sport> dstip <IPV4ADDR:dip> dstport <UINT:dport> proto ( tcp | udp ) |
-| 29 | <code>l34 sys ( l34-route &#124; l3-nat &#124; l4-nat &#124; l3-checksum-error-allow &#124; l4-checksum-error-allow &#124; nat-attack-log &#124; ttl-minus &#124; fragement-to-cpu &#124; binding ) state ( enable &#124; disable )</code> | 执行 l34 sys ( l34-route | l3-nat | l4-nat | l3-checksum-error-allow | l4-checksum-error-allow | nat-attack-log | ttl-minus | fragement-to-cpu | binding ) state ( enable | disable ) |
-| 30 | <code>l34 sys interface-decision-mode mode ( vlan-based &#124; port-based &#124; mac-based )</code> | 执行 l34 sys interface-decision-mode mode ( vlan-based | port-based | mac-based ) |
-| 31 | <code>l34 sys  port-map  ( mac-port &#124; ext-port &#124; dslvc-port ) ( &lt;PORT_LIST:ports&gt; &#124; all ) dev &lt;UINT:index&gt;</code> | 执行 l34 sys  port-map  ( mac-port | ext-port | dslvc-port ) ( <PORT_LIST:ports> | all ) dev <UINT:index> |
-| 32 | <code>l34 sys wan-route action ( drop &#124; trap-to-cpu &#124; forward )</code> | 执行 l34 sys wan-route action ( drop | trap-to-cpu | forward ) |
-| 33 | <code>l34 sys list</code> | 执行 l34 sys list |
-| 34 | <code>l34 ip6 route add default &lt;MACADDR:macaddr&gt; dev &lt;UINT:netifId&gt;</code> | 执行 l34 ip6 route add default <MACADDR:macaddr> dev <UINT:netifId> |
-| 35 | <code>l34 ip6 route add &lt;IPV6ADDR:ip6addr&gt; prefix-len &lt;UINT:prefixlen&gt; via  &lt;MACADDR:macaddr&gt;  dev &lt;UINT:netifId&gt;</code> | 执行 l34 ip6 route add <IPV6ADDR:ip6addr> prefix-len <UINT:prefixlen> via  <MACADDR:macaddr>  dev <UINT:netifId> |
-| 36 | <code>l34 ip6 route add &lt;IPV6ADDR:ip6addr&gt; prefix-len &lt;UINT:prefixlen&gt; ( trap &#124; drop ) dev &lt;UINT:netifId&gt;</code> | 执行 l34 ip6 route add <IPV6ADDR:ip6addr> prefix-len <UINT:prefixlen> ( trap | drop ) dev <UINT:netifId> |
-| 37 | <code>l34 ip6 route list { &lt;UINT:index&gt; }</code> | 执行 l34 ip6 route list { <UINT:index> } |
-| 38 | <code>l34 ip6 route del  &lt;IPV6ADDR:ip6addr&gt; prefix-len &lt;UINT:prefixlen&gt;</code> | 执行 l34 ip6 route del  <IPV6ADDR:ip6addr> prefix-len <UINT:prefixlen> |
-| 39 | <code>l34 ip6 route del default</code> | 执行 l34 ip6 route del default |
-| 40 | <code>l34 ip6 neigh add &lt;IPV6ADDR:ip6addr&gt; lladdr &lt;MACADDR:macaddr&gt;</code> | 执行 l34 ip6 neigh add <IPV6ADDR:ip6addr> lladdr <MACADDR:macaddr> |
-| 41 | <code>l34 ip6 neigh del &lt;IPV6ADDR:ip6addr&gt;</code> | 执行 l34 ip6 neigh del <IPV6ADDR:ip6addr> |
-| 42 | <code>l34 ip6 neigh list { &lt;IPV6ADDR:ip6addr&gt; }</code> | 执行 l34 ip6 neigh list { <IPV6ADDR:ip6addr> } |
-| 43 | <code>l34 ip6 addr add &lt;IPV6ADDR:ip6addr&gt; prefix-len &lt;UINT:prefixlen&gt; dev &lt;UINT:netifId&gt;</code> | 执行 l34 ip6 addr add <IPV6ADDR:ip6addr> prefix-len <UINT:prefixlen> dev <UINT:netifId> |
-| 44 | <code>l34 ip6 addr del &lt;IPV6ADDR:ip6addr&gt; prefix-len &lt;UINT:prefixlen&gt; dev &lt;UINT:netifId&gt;</code> | 执行 l34 ip6 addr del <IPV6ADDR:ip6addr> prefix-len <UINT:prefixlen> dev <UINT:netifId> |
+| 1 | <code>l34 lite init</code> | Runs l34 lite init |
+| 2 | <code>l34 ip link list</code> | Runs l34 ip link list |
+| 3 | <code>l34 ip link list &lt;UINT:index&gt;</code> | Runs l34 ip link list <UINT:index> |
+| 4 | <code>l34 ip link add netif &lt;UINT:index&gt; address &lt;MACADDR:macaddr&gt; type ( wan &#124; lan )</code> | Runs l34 ip link add netif <UINT:index> address <MACADDR:macaddr> type ( wan | lan ) |
+| 5 | <code>l34 ip link set netif &lt;UINT:index&gt; vid &lt;UINT:vid&gt; default-pri &lt;UINT:pri&gt;</code> | Runs l34 ip link set netif <UINT:index> vid <UINT:vid> default-pri <UINT:pri> |
+| 6 | <code>l34 ip link set netif &lt;UINT:index&gt; pppoe state disable</code> | Runs l34 ip link set netif <UINT:index> pppoe state disable |
+| 7 | <code>l34 ip link set netif &lt;UINT:index&gt; pppoe state enable sessionId &lt;UINT:id&gt; pass-through ( enable &#124; disable )</code> | Runs l34 ip link set netif <UINT:index> pppoe state enable sessionId <UINT:id> pass-through ( enable | disable ) |
+| 8 | <code>l34 ip link set netif &lt;UINT:index&gt; routing state ( disable &#124; enable )</code> | Runs l34 ip link set netif <UINT:index> routing state ( disable | enable ) |
+| 9 | <code>l34 ip link set netif &lt;UINT:index&gt; mtu &lt;UINT:mtu&gt;</code> | Runs l34 ip link set netif <UINT:index> mtu <UINT:mtu> |
+| 10 | <code>l34 ip addr set &lt;IPV4ADDR:ipaddr&gt;  prefix-len &lt;UINT:len&gt; dev &lt;UINT:netifId&gt;</code> | Runs l34 ip addr set <IPV4ADDR:ipaddr>  prefix-len <UINT:len> dev <UINT:netifId> |
+| 11 | <code>l34 ip addr set &lt;IPV4ADDR:ipaddr&gt;  prefix-len &lt;UINT:len&gt; via &lt;MACADDR:macaddr&gt; dev &lt;UINT:netifId&gt;</code> | Runs l34 ip addr set <IPV4ADDR:ipaddr>  prefix-len <UINT:len> via <MACADDR:macaddr> dev <UINT:netifId> |
+| 12 | <code>l34 ip link set netif &lt;UINT:index&gt; nat-type nat internal-ip &lt;IPV4ADDR:ipaddr&gt;</code> | Runs l34 ip link set netif <UINT:index> nat-type nat internal-ip <IPV4ADDR:ipaddr> |
+| 13 | <code>l34 ip link set netif &lt;UINT:index&gt; nat-type ( local-public &#124; full-cone-napt &#124; restricted-napt &#124; port-restricted-napt )</code> | Runs l34 ip link set netif <UINT:index> nat-type ( local-public | full-cone-napt | restricted-napt | port-restricted-napt ) |
+| 14 | <code>l34 ip link set netif &lt;UINT:index&gt; ( down &#124; up )</code> | Runs l34 ip link set netif <UINT:index> ( down | up ) |
+| 15 | <code>l34 ip link del netif &lt;UINT:index&gt;</code> | Runs l34 ip link del netif <UINT:index> |
+| 16 | <code>l34 ip neigh add &lt;IPV4ADDR:ipaddr&gt;  &lt;MACADDR:macaddr&gt;</code> | Runs l34 ip neigh add <IPV4ADDR:ipaddr>  <MACADDR:macaddr> |
+| 17 | <code>l34 ip neigh list { &lt;IPV4ADDR:ipaddr&gt; }</code> | Runs l34 ip neigh list { <IPV4ADDR:ipaddr> } |
+| 18 | <code>l34 ip neigh del &lt;IPV4ADDR:ipaddr&gt;</code> | Runs l34 ip neigh del <IPV4ADDR:ipaddr> |
+| 19 | <code>l34 ip route add default &lt;MACADDR:macaddr&gt; dev &lt;UINT:netifId&gt;</code> | Runs l34 ip route add default <MACADDR:macaddr> dev <UINT:netifId> |
+| 20 | <code>l34 ip route add &lt;IPV4ADDR:ipaddr&gt; prefix-len &lt;UINT:len&gt; via  &lt;MACADDR:macaddr&gt;  dev &lt;UINT:netifId&gt;</code> | Runs l34 ip route add <IPV4ADDR:ipaddr> prefix-len <UINT:len> via  <MACADDR:macaddr>  dev <UINT:netifId> |
+| 21 | <code>l34 ip route add &lt;IPV4ADDR:ipaddr&gt; prefix-len &lt;UINT:len&gt; ( trap &#124; drop ) dev &lt;UINT:netifId&gt;</code> | Runs l34 ip route add <IPV4ADDR:ipaddr> prefix-len <UINT:len> ( trap | drop ) dev <UINT:netifId> |
+| 22 | <code>l34 ip route list { &lt;UINT:index&gt; }</code> | Runs l34 ip route list { <UINT:index> } |
+| 23 | <code>l34 ip route del &lt;IPV4ADDR:ipaddr&gt; prefix-len &lt;UINT:len&gt;</code> | Runs l34 ip route del <IPV4ADDR:ipaddr> prefix-len <UINT:len> |
+| 24 | <code>l34 ip route del default</code> | Runs l34 ip route del default |
+| 25 | <code>l34 conntrack add dir ( upsteram &#124; downstream ) srcip &lt;IPV4ADDR:sip&gt; srcport &lt;UINT:sport&gt; dstip &lt;IPV4ADDR:dip&gt; dstport &lt;UINT:dport&gt; proto ( tcp &#124; udp ) natip &lt;IPV4ADDR:nip&gt; natport &lt;UINT:nport&gt; priority &lt;UINT:pri&gt;</code> | Runs l34 conntrack add dir ( upsteram | downstream ) srcip <IPV4ADDR:sip> srcport <UINT:sport> dstip <IPV4ADDR:dip> dstport <UINT:dport> proto ( tcp | udp ) natip <IPV4ADDR:nip> natport <UINT:nport> priority <UINT:pri> |
+| 26 | <code>l34 conntrack add dir ( upsteram &#124; downstream ) srcip &lt;IPV4ADDR:sip&gt; srcport &lt;UINT:sport&gt; dstip &lt;IPV4ADDR:dip&gt; dstport &lt;UINT:dport&gt; proto ( tcp &#124; udp ) natip &lt;IPV4ADDR:nip&gt; natport &lt;UINT:nport&gt;</code> | Runs l34 conntrack add dir ( upsteram | downstream ) srcip <IPV4ADDR:sip> srcport <UINT:sport> dstip <IPV4ADDR:dip> dstport <UINT:dport> proto ( tcp | udp ) natip <IPV4ADDR:nip> natport <UINT:nport> |
+| 27 | <code>l34 conntrack get srcip &lt;IPV4ADDR:sip&gt; srcport &lt;UINT:sport&gt; dstip &lt;IPV4ADDR:dip&gt; dstport &lt;UINT:dport&gt; proto ( tcp &#124; udp )</code> | Runs l34 conntrack get srcip <IPV4ADDR:sip> srcport <UINT:sport> dstip <IPV4ADDR:dip> dstport <UINT:dport> proto ( tcp | udp ) |
+| 28 | <code>l34 conntrack del  srcip &lt;IPV4ADDR:sip&gt; srcport &lt;UINT:sport&gt; dstip &lt;IPV4ADDR:dip&gt; dstport &lt;UINT:dport&gt; proto ( tcp &#124; udp )</code> | Runs l34 conntrack del  srcip <IPV4ADDR:sip> srcport <UINT:sport> dstip <IPV4ADDR:dip> dstport <UINT:dport> proto ( tcp | udp ) |
+| 29 | <code>l34 sys ( l34-route &#124; l3-nat &#124; l4-nat &#124; l3-checksum-error-allow &#124; l4-checksum-error-allow &#124; nat-attack-log &#124; ttl-minus &#124; fragement-to-cpu &#124; binding ) state ( enable &#124; disable )</code> | Runs l34 sys ( l34-route | l3-nat | l4-nat | l3-checksum-error-allow | l4-checksum-error-allow | nat-attack-log | ttl-minus | fragement-to-cpu | binding ) state ( enable | disable ) |
+| 30 | <code>l34 sys interface-decision-mode mode ( vlan-based &#124; port-based &#124; mac-based )</code> | Runs l34 sys interface-decision-mode mode ( vlan-based | port-based | mac-based ) |
+| 31 | <code>l34 sys  port-map  ( mac-port &#124; ext-port &#124; dslvc-port ) ( &lt;PORT_LIST:ports&gt; &#124; all ) dev &lt;UINT:index&gt;</code> | Runs l34 sys  port-map  ( mac-port | ext-port | dslvc-port ) ( <PORT_LIST:ports> | all ) dev <UINT:index> |
+| 32 | <code>l34 sys wan-route action ( drop &#124; trap-to-cpu &#124; forward )</code> | Runs l34 sys wan-route action ( drop | trap-to-cpu | forward ) |
+| 33 | <code>l34 sys list</code> | Runs l34 sys list |
+| 34 | <code>l34 ip6 route add default &lt;MACADDR:macaddr&gt; dev &lt;UINT:netifId&gt;</code> | Runs l34 ip6 route add default <MACADDR:macaddr> dev <UINT:netifId> |
+| 35 | <code>l34 ip6 route add &lt;IPV6ADDR:ip6addr&gt; prefix-len &lt;UINT:prefixlen&gt; via  &lt;MACADDR:macaddr&gt;  dev &lt;UINT:netifId&gt;</code> | Runs l34 ip6 route add <IPV6ADDR:ip6addr> prefix-len <UINT:prefixlen> via  <MACADDR:macaddr>  dev <UINT:netifId> |
+| 36 | <code>l34 ip6 route add &lt;IPV6ADDR:ip6addr&gt; prefix-len &lt;UINT:prefixlen&gt; ( trap &#124; drop ) dev &lt;UINT:netifId&gt;</code> | Runs l34 ip6 route add <IPV6ADDR:ip6addr> prefix-len <UINT:prefixlen> ( trap | drop ) dev <UINT:netifId> |
+| 37 | <code>l34 ip6 route list { &lt;UINT:index&gt; }</code> | Runs l34 ip6 route list { <UINT:index> } |
+| 38 | <code>l34 ip6 route del  &lt;IPV6ADDR:ip6addr&gt; prefix-len &lt;UINT:prefixlen&gt;</code> | Runs l34 ip6 route del  <IPV6ADDR:ip6addr> prefix-len <UINT:prefixlen> |
+| 39 | <code>l34 ip6 route del default</code> | Runs l34 ip6 route del default |
+| 40 | <code>l34 ip6 neigh add &lt;IPV6ADDR:ip6addr&gt; lladdr &lt;MACADDR:macaddr&gt;</code> | Runs l34 ip6 neigh add <IPV6ADDR:ip6addr> lladdr <MACADDR:macaddr> |
+| 41 | <code>l34 ip6 neigh del &lt;IPV6ADDR:ip6addr&gt;</code> | Runs l34 ip6 neigh del <IPV6ADDR:ip6addr> |
+| 42 | <code>l34 ip6 neigh list { &lt;IPV6ADDR:ip6addr&gt; }</code> | Runs l34 ip6 neigh list { <IPV6ADDR:ip6addr> } |
+| 43 | <code>l34 ip6 addr add &lt;IPV6ADDR:ip6addr&gt; prefix-len &lt;UINT:prefixlen&gt; dev &lt;UINT:netifId&gt;</code> | Runs l34 ip6 addr add <IPV6ADDR:ip6addr> prefix-len <UINT:prefixlen> dev <UINT:netifId> |
+| 44 | <code>l34 ip6 addr del &lt;IPV6ADDR:ip6addr&gt; prefix-len &lt;UINT:prefixlen&gt; dev &lt;UINT:netifId&gt;</code> | Runs l34 ip6 addr del <IPV6ADDR:ip6addr> prefix-len <UINT:prefixlen> dev <UINT:netifId> |
 
-## oam（12 条）
+## oam(12 commands)
 
 OAM: Ethernet OAM link monitoring and loopback.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>oam init</code> | init configuration |
 | 2 | <code>oam dump</code> | dump configuration |
@@ -3058,11 +3077,11 @@ OAM: Ethernet OAM link monitoring and loopback.
 | 11 | <code>oam set trap-priority &lt;UINT:priority&gt;</code> | set trap priority (priority) |
 | 12 | <code>oam get trap-priority</code> | query trap priority |
 
-## rma（5 条）
+## rma(5 commands)
 
 RMA: reserved MAC addresses exempt from aging/learning.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>rma dump</code> | dump configuration |
 | 2 | <code>rma set priority &lt;UINT:priority&gt;</code> | set configuration (priority) |
@@ -3070,11 +3089,11 @@ RMA: reserved MAC addresses exempt from aging/learning.
 | 4 | <code>rma set address &lt;UINT:rma_tail&gt; action ( drop &#124; forward &#124; forward-exclude-cpu &#124; trap-to-cpu )</code> | set action (rma_tail) |
 | 5 | <code>rma get address &lt;UINT:rma_tail&gt; action</code> | query action (rma_tail) |
 
-## iol（6 条）
+## iol(6 commands)
 
 IOL: internal loopback test.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>iol set max-length state ( disable &#124; enable )</code> | set configuration |
 | 2 | <code>iol get max-length</code> | query configuration |
@@ -3083,11 +3102,11 @@ IOL: internal loopback test.
 | 5 | <code>iol set 16-collision state ( disable &#124; enable )</code> | set configuration |
 | 6 | <code>iol get 16-collision</code> | query configuration |
 
-## ppstod（17 条）
+## ppstod(17 commands)
 
 PPS-ToD: pulse-per-second and time-of-day frames.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>ppstod dump frame</code> | dump configuration |
 | 2 | <code>ppstod get baud-rate</code> | query configuration |
@@ -3107,28 +3126,28 @@ PPS-ToD: pulse-per-second and time-of-day frames.
 | 16 | <code>ppstod set pulse-width &lt;UINT:width&gt;</code> | set configuration (width) |
 | 17 | <code>ppstod set sarp-gps-week &lt;UINT:week&gt;</code> | set configuration (week) |
 
-## sdk（2 条）
+## sdk(2 commands)
 
 SDK self-test: run built-in test groups/cases.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>sdk test group &lt;STRING:item&gt;</code> | test configuration (item) |
 | 2 | <code>sdk test case-id &lt;UINT:start&gt; { &lt;UINT:end&gt; }</code> | test configuration (start, end) |
 
-## diag_shell（1 条）
+## diag_shell(1 commands)
 
 diagshell itself: exit.
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
-| 1 | <code>exit</code> | 执行 exit |
+| 1 | <code>exit</code> | Runs exit |
 
-## epon（99 条）
+## epon(99 commands)
 
 EPON MAC: registration, ranging, DBA, alarms (PON domain).
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>epon init</code> | init configuration |
 | 2 | <code>epon get bypass-fec state</code> | query configuration |
@@ -3178,8 +3197,8 @@ EPON MAC: registration, ranging, DBA, alarms (PON domain).
 | 46 | <code>epon set laser-off shift-time &lt;UINT:value&gt;</code> | set time (value) |
 | 47 | <code>epon get sync-time</code> | query time |
 | 48 | <code>epon set sync-time &lt;UINT:value&gt;</code> | set time (value) |
-| 49 | <code>epon active llid-idx &lt;UINT:value&gt;</code> | 执行 epon active llid-idx <UINT:value> |
-| 50 | <code>epon de-active llid-idx &lt;UINT:value&gt;</code> | 执行 epon de-active llid-idx <UINT:value> |
+| 49 | <code>epon active llid-idx &lt;UINT:value&gt;</code> | Runs epon active llid-idx <UINT:value> |
+| 50 | <code>epon de-active llid-idx &lt;UINT:value&gt;</code> | Runs epon de-active llid-idx <UINT:value> |
 | 51 | <code>epon set report-mode ( normal &#124; report-0-f &#124; force-0 &#124; force-f )</code> | set mode |
 | 52 | <code>epon get report-mode</code> | query mode |
 | 53 | <code>epon dump mib-counter { &lt;UINT:llididx&gt; }</code> | dump configuration (llididx) |
@@ -3230,11 +3249,11 @@ EPON MAC: registration, ranging, DBA, alarms (PON domain).
 | 98 | <code>epon set threshold-report queue &lt;UINT:index&gt; th1 &lt;UINT:th1&gt; th2 &lt;UINT:th2&gt;  th3 &lt;UINT:th3&gt;</code> | set port (index, th1, th2) |
 | 99 | <code>epon get threshold-report queue &lt;UINT:index&gt;</code> | query port (index) |
 
-## gpon（90 条）
+## gpon(90 commands)
 
 GPON MAC: ONU activation, PLOAM, alarms (PON domain).
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>gpon set serialnumber &lt;STRING:sn&gt;</code> | set configuration (sn) |
 | 2 | <code>gpon get serialnumber</code> | query configuration |
@@ -3267,8 +3286,8 @@ GPON MAC: ONU activation, PLOAM, alarms (PON domain).
 | 29 | <code>gpon set us-ploam state ( enable &#124; disable )</code> | set OAM (on/off) |
 | 30 | <code>gpon set us-dbr state ( enable &#124; disable )</code> | set configuration (on/off) |
 | 31 | <code>gpon get ( us-laser &#124; us-phy &#124; us-ploam &#124; us-dbr )</code> | query OAM |
-| 32 | <code>gpon activate init-state ( o1 &#124; o7 )</code> | 执行 gpon activate init-state ( o1 | o7 ) |
-| 33 | <code>gpon deactivate</code> | 执行 gpon deactivate |
+| 32 | <code>gpon activate init-state ( o1 &#124; o7 )</code> | Runs gpon activate init-state ( o1 | o7 ) |
+| 33 | <code>gpon deactivate</code> | Runs gpon deactivate |
 | 34 | <code>gpon get onu-state</code> | query configuration |
 | 35 | <code>gpon add tcont alloc-id &lt;UINT:id&gt;</code> | add configuration (id) |
 | 36 | <code>gpon del tcont alloc-id &lt;UINT:id&gt;</code> | delete configuration (id) |
@@ -3300,15 +3319,15 @@ GPON MAC: ONU activation, PLOAM, alarms (PON domain).
 | 62 | <code>gpon show counter tcont &lt;UINT:tcont_id&gt;</code> | show configuration (tcont_id) |
 | 63 | <code>gpon show counter flow &lt;UINT:flow_id&gt;</code> | show configuration (flow_id) |
 | 64 | <code>gpon init</code> | init configuration |
-| 65 | <code>gpon deinit</code> | 执行 gpon deinit |
+| 65 | <code>gpon deinit</code> | Runs gpon deinit |
 | 66 | <code>gpon set debug ( enable &#124; disable )</code> | set configuration (on/off) |
 | 67 | <code>gpon set debug ( enable &#124; disable ) ( all &#124; error &#124; warning &#124; normal &#124; info &#124; ploam &#124; omci &#124; debug )</code> | set OAM (on/off) |
-| 68 | <code>gpon reg-get page &lt;UINT:page&gt; offset &lt;UINT:offset&gt;</code> | 执行 gpon reg-get page <UINT:page> offset <UINT:offset> |
-| 69 | <code>gpon reg-set page &lt;UINT:page&gt; offset &lt;UINT:offset&gt; value &lt;UINT:value&gt;</code> | 执行 gpon reg-set page <UINT:page> offset <UINT:offset> value <UINT:value> |
-| 70 | <code>gpon unit-test &lt;UINT:id&gt;</code> | 执行 gpon unit-test <UINT:id> |
-| 71 | <code>gpon pkt-gen-buf item &lt;UINT:item&gt; da &lt;MACADDR:dmac&gt; sa &lt;MACADDR:smac&gt; vid &lt;UINT:vid&gt; pattern &lt;UINT:pattern&gt; length &lt;UINT:length&gt;</code> | 执行 gpon pkt-gen-buf item <UINT:item> da <MACADDR:dmac> sa <MACADDR:smac> vid <UINT:vid> pattern <UINT:pattern> length <UINT:length> |
-| 72 | <code>gpon pkt-gen-cfg item &lt;UINT:item&gt; tcont &lt;UINT:tcont&gt; gem &lt;UINT:gem&gt; tx-length &lt;UINT:length&gt; { omci }</code> | 执行 gpon pkt-gen-cfg item <UINT:item> tcont <UINT:tcont> gem <UINT:gem> tx-length <UINT:length> { omci } |
-| 73 | <code>gpon omci-tx &lt;UINT:data1&gt; &lt;UINT:data2&gt; &lt;UINT:data3&gt; &lt;UINT:data4&gt; &lt;UINT:data5&gt; &lt;UINT:data6&gt; &lt;UINT:data7&gt; &lt;UINT:data8&gt; &lt;UINT:data9&gt; &lt;UINT:data10&gt; &lt;UINT:data11&gt; &lt;UINT:data12&gt;</code> | 执行 gpon omci-tx <UINT:data1> <UINT:data2> <UINT:data3> <UINT:data4> <UINT:data5> <UINT:data6> <UINT:data7> <UINT:data8> <UINT:data9> <UINT:data10> <UINT:data11> <UINT:data12> |
+| 68 | <code>gpon reg-get page &lt;UINT:page&gt; offset &lt;UINT:offset&gt;</code> | Runs gpon reg-get page <UINT:page> offset <UINT:offset> |
+| 69 | <code>gpon reg-set page &lt;UINT:page&gt; offset &lt;UINT:offset&gt; value &lt;UINT:value&gt;</code> | Runs gpon reg-set page <UINT:page> offset <UINT:offset> value <UINT:value> |
+| 70 | <code>gpon unit-test &lt;UINT:id&gt;</code> | Runs gpon unit-test <UINT:id> |
+| 71 | <code>gpon pkt-gen-buf item &lt;UINT:item&gt; da &lt;MACADDR:dmac&gt; sa &lt;MACADDR:smac&gt; vid &lt;UINT:vid&gt; pattern &lt;UINT:pattern&gt; length &lt;UINT:length&gt;</code> | Runs gpon pkt-gen-buf item <UINT:item> da <MACADDR:dmac> sa <MACADDR:smac> vid <UINT:vid> pattern <UINT:pattern> length <UINT:length> |
+| 72 | <code>gpon pkt-gen-cfg item &lt;UINT:item&gt; tcont &lt;UINT:tcont&gt; gem &lt;UINT:gem&gt; tx-length &lt;UINT:length&gt; { omci }</code> | Runs gpon pkt-gen-cfg item <UINT:item> tcont <UINT:tcont> gem <UINT:gem> tx-length <UINT:length> { omci } |
+| 73 | <code>gpon omci-tx &lt;UINT:data1&gt; &lt;UINT:data2&gt; &lt;UINT:data3&gt; &lt;UINT:data4&gt; &lt;UINT:data5&gt; &lt;UINT:data6&gt; &lt;UINT:data7&gt; &lt;UINT:data8&gt; &lt;UINT:data9&gt; &lt;UINT:data10&gt; &lt;UINT:data11&gt; &lt;UINT:data12&gt;</code> | Runs gpon omci-tx <UINT:data1> <UINT:data2> <UINT:data3> <UINT:data4> <UINT:data5> <UINT:data6> <UINT:data7> <UINT:data8> <UINT:data9> <UINT:data10> <UINT:data11> <UINT:data12> |
 | 74 | <code>gpon set auto-tcont ( enable &#124; disable )</code> | set configuration (on/off) |
 | 75 | <code>gpon get auto-tcont</code> | query configuration |
 | 76 | <code>gpon set auto-boh ( enable &#124; disable )</code> | set configuration (on/off) |
@@ -3327,70 +3346,70 @@ GPON MAC: ONU activation, PLOAM, alarms (PON domain).
 | 89 | <code>gpon get pps-cnt</code> | query configuration |
 | 90 | <code>gpon check omci-crc</code> | check configuration |
 
-## ponmac（52 条）
+## ponmac(52 commands)
 
 PON MAC common layer (PON domain).
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
-| 1 | <code>pon init</code> | 执行 pon init |
-| 2 | <code>pon clear</code> | 执行 pon clear |
-| 3 | <code>pon set drain-out t-cont &lt;UINT:tcont&gt; queue-id &lt;MASK_LIST:qid&gt;</code> | 执行 pon set drain-out t-cont <UINT:tcont> queue-id <MASK_LIST:qid> |
-| 4 | <code>pon set drain-out t-cont &lt;UINT:tcont&gt;</code> | 执行 pon set drain-out t-cont <UINT:tcont> |
-| 5 | <code>pon get drain-out status</code> | 执行 pon get drain-out status |
-| 6 | <code>pon get stream &lt;MASK_LIST:sid&gt;</code> | 执行 pon get stream <MASK_LIST:sid> |
-| 7 | <code>pon set stream &lt;MASK_LIST:sid&gt; t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt;</code> | 执行 pon set stream <MASK_LIST:sid> t-cont <UINT:tcont> queue-id <UINT:qid> |
-| 8 | <code>pon set stream &lt;MASK_LIST:sid&gt; llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt;</code> | 执行 pon set stream <MASK_LIST:sid> llid <UINT:llid> queue-id <UINT:qid> |
-| 9 | <code>pon set stream &lt;MASK_LIST:sid&gt; state ( enable &#124; disable )</code> | 执行 pon set stream <MASK_LIST:sid> state ( enable | disable ) |
-| 10 | <code>pon get t-cont &lt;UINT:tcont&gt;</code> | 执行 pon get t-cont <UINT:tcont> |
-| 11 | <code>pon get t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt;</code> | 执行 pon get t-cont <UINT:tcont> queue-id <UINT:qid> |
-| 12 | <code>pon add t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt;</code> | 执行 pon add t-cont <UINT:tcont> queue-id <UINT:qid> |
-| 13 | <code>pon del t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt;</code> | 执行 pon del t-cont <UINT:tcont> queue-id <UINT:qid> |
-| 14 | <code>pon set t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt; pir rate &lt;UINT:rate&gt;</code> | 执行 pon set t-cont <UINT:tcont> queue-id <UINT:qid> pir rate <UINT:rate> |
-| 15 | <code>pon set t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt; cir rate &lt;UINT:rate&gt;</code> | 执行 pon set t-cont <UINT:tcont> queue-id <UINT:qid> cir rate <UINT:rate> |
-| 16 | <code>pon set t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt; scheduling type ( strict &#124; wfq &#124; car )</code> | 执行 pon set t-cont <UINT:tcont> queue-id <UINT:qid> scheduling type ( strict | wfq | car ) |
-| 17 | <code>pon set t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt; scheduling weight &lt;UINT:weight&gt;</code> | 执行 pon set t-cont <UINT:tcont> queue-id <UINT:qid> scheduling weight <UINT:weight> |
-| 18 | <code>pon set t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt; egress-drop state ( enable &#124; disable )</code> | 执行 pon set t-cont <UINT:tcont> queue-id <UINT:qid> egress-drop state ( enable | disable ) |
-| 19 | <code>pon get llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt;</code> | 执行 pon get llid <UINT:llid> queue-id <UINT:qid> |
-| 20 | <code>pon add llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt;</code> | 执行 pon add llid <UINT:llid> queue-id <UINT:qid> |
-| 21 | <code>pon del llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt;</code> | 执行 pon del llid <UINT:llid> queue-id <UINT:qid> |
-| 22 | <code>pon set llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt; pir rate &lt;UINT:rate&gt;</code> | 执行 pon set llid <UINT:llid> queue-id <UINT:qid> pir rate <UINT:rate> |
-| 23 | <code>pon set llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt; cir rate &lt;UINT:rate&gt;</code> | 执行 pon set llid <UINT:llid> queue-id <UINT:qid> cir rate <UINT:rate> |
-| 24 | <code>pon set llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt; scheduling type ( strict &#124; wfq )</code> | 执行 pon set llid <UINT:llid> queue-id <UINT:qid> scheduling type ( strict | wfq ) |
-| 25 | <code>pon set llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt; scheduling weight &lt;UINT:weight&gt;</code> | 执行 pon set llid <UINT:llid> queue-id <UINT:qid> scheduling weight <UINT:weight> |
-| 26 | <code>pon set llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt; egress-drop state ( enable &#124; disable )</code> | 执行 pon set llid <UINT:llid> queue-id <UINT:qid> egress-drop state ( enable | disable ) |
-| 27 | <code>pon get t-cont &lt;UINT:tcont&gt; queue-list</code> | 执行 pon get t-cont <UINT:tcont> queue-list |
-| 28 | <code>pon get llid &lt;UINT:llid&gt; queue-list</code> | 执行 pon get llid <UINT:llid> queue-list |
-| 29 | <code>pon reset</code> | 执行 pon reset |
-| 30 | <code>pon get transceiver ( vendor-name &#124; sn &#124; part-number &#124; temperature &#124; voltage &#124; bias-current &#124; tx-power &#124; rx-power )</code> | 执行 pon get transceiver ( vendor-name | sn | part-number | temperature | voltage | bias-current | tx-power | rx-power ) |
-| 31 | <code>pon set transceiver tx-power scale &lt;UINT:scale&gt;</code> | 执行 pon set transceiver tx-power scale <UINT:scale> |
-| 32 | <code>pon set scheduling-type ( wfq &#124; wrr )</code> | 执行 pon set scheduling-type ( wfq | wrr ) |
-| 33 | <code>pon get scheduling-type</code> | 执行 pon get scheduling-type |
-| 34 | <code>pon set schedule-id &lt;UINT:id&gt; rate &lt;UINT:rate&gt;</code> | 执行 pon set schedule-id <UINT:id> rate <UINT:rate> |
-| 35 | <code>pon get schedule-id &lt;UINT:id&gt; rate</code> | 执行 pon get schedule-id <UINT:id> rate |
-| 36 | <code>pon set egress rate &lt;UINT:rate&gt;</code> | 执行 pon set egress rate <UINT:rate> |
-| 37 | <code>pon get egress rate</code> | 执行 pon get egress rate |
-| 38 | <code>pon set power_saving_tx_dis state ( enable &#124; disable )</code> | 执行 pon set power_saving_tx_dis state ( enable | disable ) |
-| 39 | <code>pon dump power_saving_tx_dis</code> | 执行 pon dump power_saving_tx_dis |
-| 40 | <code>pon set power_saving_tx_dis ( ahead &#124; behind ) &lt;UINT:cycle&gt;</code> | 执行 pon set power_saving_tx_dis ( ahead | behind ) <UINT:cycle> |
-| 41 | <code>pon set synce state ( enable &#124; disable )</code> | 执行 pon set synce state ( enable | disable ) |
-| 42 | <code>pon get synce state</code> | 执行 pon get synce state |
-| 43 | <code>pon set egress ifg ( exclude &#124; include )</code> | 执行 pon set egress ifg ( exclude | include ) |
-| 44 | <code>pon get egress ifg</code> | 执行 pon get egress ifg |
-| 45 | <code>pon set schedule-id ifg ( exclude &#124; include )</code> | 执行 pon set schedule-id ifg ( exclude | include ) |
-| 46 | <code>pon get schedule-id ifg</code> | 执行 pon get schedule-id ifg |
-| 47 | <code>pon set agg_tcont_state id ( 0_3 &#124; 4_7 &#124; 8_11 &#124; 12_15 ) state ( enable &#124; disable )</code> | 执行 pon set agg_tcont_state id ( 0_3 | 4_7 | 8_11 | 12_15 ) state ( enable | disable ) |
-| 48 | <code>pon get agg_tcont_state</code> | 执行 pon get agg_tcont_state |
-| 49 | <code>pon get tx-disable state</code> | 执行 pon get tx-disable state |
-| 50 | <code>pon set tx-disable state ( enable &#124; disable )</code> | 执行 pon set tx-disable state ( enable | disable ) |
-| 51 | <code>pon get tx-power-disable state</code> | 执行 pon get tx-power-disable state |
-| 52 | <code>pon set tx-power-disable state ( enable &#124; disable )</code> | 执行 pon set tx-power-disable state ( enable | disable ) |
+| 1 | <code>pon init</code> | Runs pon init |
+| 2 | <code>pon clear</code> | Runs pon clear |
+| 3 | <code>pon set drain-out t-cont &lt;UINT:tcont&gt; queue-id &lt;MASK_LIST:qid&gt;</code> | Runs pon set drain-out t-cont <UINT:tcont> queue-id <MASK_LIST:qid> |
+| 4 | <code>pon set drain-out t-cont &lt;UINT:tcont&gt;</code> | Runs pon set drain-out t-cont <UINT:tcont> |
+| 5 | <code>pon get drain-out status</code> | Runs pon get drain-out status |
+| 6 | <code>pon get stream &lt;MASK_LIST:sid&gt;</code> | Runs pon get stream <MASK_LIST:sid> |
+| 7 | <code>pon set stream &lt;MASK_LIST:sid&gt; t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt;</code> | Runs pon set stream <MASK_LIST:sid> t-cont <UINT:tcont> queue-id <UINT:qid> |
+| 8 | <code>pon set stream &lt;MASK_LIST:sid&gt; llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt;</code> | Runs pon set stream <MASK_LIST:sid> llid <UINT:llid> queue-id <UINT:qid> |
+| 9 | <code>pon set stream &lt;MASK_LIST:sid&gt; state ( enable &#124; disable )</code> | Runs pon set stream <MASK_LIST:sid> state ( enable | disable ) |
+| 10 | <code>pon get t-cont &lt;UINT:tcont&gt;</code> | Runs pon get t-cont <UINT:tcont> |
+| 11 | <code>pon get t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt;</code> | Runs pon get t-cont <UINT:tcont> queue-id <UINT:qid> |
+| 12 | <code>pon add t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt;</code> | Runs pon add t-cont <UINT:tcont> queue-id <UINT:qid> |
+| 13 | <code>pon del t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt;</code> | Runs pon del t-cont <UINT:tcont> queue-id <UINT:qid> |
+| 14 | <code>pon set t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt; pir rate &lt;UINT:rate&gt;</code> | Runs pon set t-cont <UINT:tcont> queue-id <UINT:qid> pir rate <UINT:rate> |
+| 15 | <code>pon set t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt; cir rate &lt;UINT:rate&gt;</code> | Runs pon set t-cont <UINT:tcont> queue-id <UINT:qid> cir rate <UINT:rate> |
+| 16 | <code>pon set t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt; scheduling type ( strict &#124; wfq &#124; car )</code> | Runs pon set t-cont <UINT:tcont> queue-id <UINT:qid> scheduling type ( strict | wfq | car ) |
+| 17 | <code>pon set t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt; scheduling weight &lt;UINT:weight&gt;</code> | Runs pon set t-cont <UINT:tcont> queue-id <UINT:qid> scheduling weight <UINT:weight> |
+| 18 | <code>pon set t-cont &lt;UINT:tcont&gt; queue-id &lt;UINT:qid&gt; egress-drop state ( enable &#124; disable )</code> | Runs pon set t-cont <UINT:tcont> queue-id <UINT:qid> egress-drop state ( enable | disable ) |
+| 19 | <code>pon get llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt;</code> | Runs pon get llid <UINT:llid> queue-id <UINT:qid> |
+| 20 | <code>pon add llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt;</code> | Runs pon add llid <UINT:llid> queue-id <UINT:qid> |
+| 21 | <code>pon del llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt;</code> | Runs pon del llid <UINT:llid> queue-id <UINT:qid> |
+| 22 | <code>pon set llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt; pir rate &lt;UINT:rate&gt;</code> | Runs pon set llid <UINT:llid> queue-id <UINT:qid> pir rate <UINT:rate> |
+| 23 | <code>pon set llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt; cir rate &lt;UINT:rate&gt;</code> | Runs pon set llid <UINT:llid> queue-id <UINT:qid> cir rate <UINT:rate> |
+| 24 | <code>pon set llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt; scheduling type ( strict &#124; wfq )</code> | Runs pon set llid <UINT:llid> queue-id <UINT:qid> scheduling type ( strict | wfq ) |
+| 25 | <code>pon set llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt; scheduling weight &lt;UINT:weight&gt;</code> | Runs pon set llid <UINT:llid> queue-id <UINT:qid> scheduling weight <UINT:weight> |
+| 26 | <code>pon set llid &lt;UINT:llid&gt; queue-id &lt;UINT:qid&gt; egress-drop state ( enable &#124; disable )</code> | Runs pon set llid <UINT:llid> queue-id <UINT:qid> egress-drop state ( enable | disable ) |
+| 27 | <code>pon get t-cont &lt;UINT:tcont&gt; queue-list</code> | Runs pon get t-cont <UINT:tcont> queue-list |
+| 28 | <code>pon get llid &lt;UINT:llid&gt; queue-list</code> | Runs pon get llid <UINT:llid> queue-list |
+| 29 | <code>pon reset</code> | Runs pon reset |
+| 30 | <code>pon get transceiver ( vendor-name &#124; sn &#124; part-number &#124; temperature &#124; voltage &#124; bias-current &#124; tx-power &#124; rx-power )</code> | Runs pon get transceiver ( vendor-name | sn | part-number | temperature | voltage | bias-current | tx-power | rx-power ) |
+| 31 | <code>pon set transceiver tx-power scale &lt;UINT:scale&gt;</code> | Runs pon set transceiver tx-power scale <UINT:scale> |
+| 32 | <code>pon set scheduling-type ( wfq &#124; wrr )</code> | Runs pon set scheduling-type ( wfq | wrr ) |
+| 33 | <code>pon get scheduling-type</code> | Runs pon get scheduling-type |
+| 34 | <code>pon set schedule-id &lt;UINT:id&gt; rate &lt;UINT:rate&gt;</code> | Runs pon set schedule-id <UINT:id> rate <UINT:rate> |
+| 35 | <code>pon get schedule-id &lt;UINT:id&gt; rate</code> | Runs pon get schedule-id <UINT:id> rate |
+| 36 | <code>pon set egress rate &lt;UINT:rate&gt;</code> | Runs pon set egress rate <UINT:rate> |
+| 37 | <code>pon get egress rate</code> | Runs pon get egress rate |
+| 38 | <code>pon set power_saving_tx_dis state ( enable &#124; disable )</code> | Runs pon set power_saving_tx_dis state ( enable | disable ) |
+| 39 | <code>pon dump power_saving_tx_dis</code> | Runs pon dump power_saving_tx_dis |
+| 40 | <code>pon set power_saving_tx_dis ( ahead &#124; behind ) &lt;UINT:cycle&gt;</code> | Runs pon set power_saving_tx_dis ( ahead | behind ) <UINT:cycle> |
+| 41 | <code>pon set synce state ( enable &#124; disable )</code> | Runs pon set synce state ( enable | disable ) |
+| 42 | <code>pon get synce state</code> | Runs pon get synce state |
+| 43 | <code>pon set egress ifg ( exclude &#124; include )</code> | Runs pon set egress ifg ( exclude | include ) |
+| 44 | <code>pon get egress ifg</code> | Runs pon get egress ifg |
+| 45 | <code>pon set schedule-id ifg ( exclude &#124; include )</code> | Runs pon set schedule-id ifg ( exclude | include ) |
+| 46 | <code>pon get schedule-id ifg</code> | Runs pon get schedule-id ifg |
+| 47 | <code>pon set agg_tcont_state id ( 0_3 &#124; 4_7 &#124; 8_11 &#124; 12_15 ) state ( enable &#124; disable )</code> | Runs pon set agg_tcont_state id ( 0_3 | 4_7 | 8_11 | 12_15 ) state ( enable | disable ) |
+| 48 | <code>pon get agg_tcont_state</code> | Runs pon get agg_tcont_state |
+| 49 | <code>pon get tx-disable state</code> | Runs pon get tx-disable state |
+| 50 | <code>pon set tx-disable state ( enable &#124; disable )</code> | Runs pon set tx-disable state ( enable | disable ) |
+| 51 | <code>pon get tx-power-disable state</code> | Runs pon get tx-power-disable state |
+| 52 | <code>pon set tx-power-disable state ( enable &#124; disable )</code> | Runs pon set tx-power-disable state ( enable | disable ) |
 
-## pbo（74 条）
+## pbo(74 commands)
 
 PBO: burst output / optical power parameters (PON domain).
 
-| # | 命令 | 说明 |
+| # | Command | Description |
 |---|---|---|
 | 1 | <code>pbo init</code> | init configuration |
 | 2 | <code>pbo init gpon</code> | init PON |
@@ -3437,35 +3456,35 @@ PBO: burst output / optical power parameters (PON domain).
 | 43 | <code>pbo set downstream fc-ignore ( start &#124; stop ) threshold &lt;UINT:threshold&gt;</code> | set configuration (threshold) |
 | 44 | <code>pbo get downstream fc-ignore ( start &#124; stop ) threshold</code> | query configuration |
 | 45 | <code>pbo reset ( upstream &#124; downstream ) pbo</code> | reset PBO |
-| 46 | <code>swpbo init</code> | 执行 swpbo init |
-| 47 | <code>swpbo init page-size ( 128 &#124; 256 &#124; 512 &#124; 1024 ) page-count ( 512 &#124; 1024 &#124; 2048 &#124; 4096 )</code> | 执行 swpbo init page-size ( 128 | 256 | 512 | 1024 ) page-count ( 512 | 1024 | 2048 | 4096 ) |
-| 48 | <code>swpbo get port &lt;PORT_LIST:ports&gt; state</code> | 执行 swpbo get port <PORT_LIST:ports> state |
-| 49 | <code>swpbo set port &lt;PORT_LIST:ports&gt; state ( enable &#124; disable )</code> | 执行 swpbo set port <PORT_LIST:ports> state ( enable | disable ) |
-| 50 | <code>swpbo get port &lt;PORT_LIST:ports&gt; auto-conf</code> | 执行 swpbo get port <PORT_LIST:ports> auto-conf |
-| 51 | <code>swpbo set port &lt;PORT_LIST:ports&gt; auto-conf ( enable &#124; disable )</code> | 执行 swpbo set port <PORT_LIST:ports> auto-conf ( enable | disable ) |
-| 52 | <code>swpbo set port &lt;PORT_LIST:ports&gt; dsc-runout sram &lt;UINT:sram_th&gt; dram &lt;UINT:dram_th&gt;</code> | 执行 swpbo set port <PORT_LIST:ports> dsc-runout sram <UINT:sram_th> dram <UINT:dram_th> |
-| 53 | <code>swpbo get port &lt;PORT_LIST:ports&gt; dsc-runout</code> | 执行 swpbo get port <PORT_LIST:ports> dsc-runout |
-| 54 | <code>swpbo set port &lt;PORT_LIST:ports&gt; threshold &lt;UINT:port_th&gt;</code> | 执行 swpbo set port <PORT_LIST:ports> threshold <UINT:port_th> |
-| 55 | <code>swpbo get port &lt;PORT_LIST:ports&gt; threshold</code> | 执行 swpbo get port <PORT_LIST:ports> threshold |
-| 56 | <code>swpbo get port &lt;PORT_LIST:ports&gt; used-page</code> | 执行 swpbo get port <PORT_LIST:ports> used-page |
-| 57 | <code>swpbo clear port &lt;PORT_LIST:ports&gt; used-page</code> | 执行 swpbo clear port <PORT_LIST:ports> used-page |
-| 58 | <code>swpbo set port &lt;PORT_LIST:ports&gt; queue ( &lt;MASK_LIST:qid&gt; &#124; all ) threshold &lt;UINT:queue_th&gt;</code> | 执行 swpbo set port <PORT_LIST:ports> queue ( <MASK_LIST:qid> | all ) threshold <UINT:queue_th> |
-| 59 | <code>swpbo get port &lt;PORT_LIST:ports&gt; queue ( &lt;MASK_LIST:qid&gt; &#124; all ) threshold</code> | 执行 swpbo get port <PORT_LIST:ports> queue ( <MASK_LIST:qid> | all ) threshold |
-| 60 | <code>swpbo get port &lt;PORT_LIST:ports&gt; queue ( &lt;MASK_LIST:qid&gt; &#124; all ) used-page</code> | 执行 swpbo get port <PORT_LIST:ports> queue ( <MASK_LIST:qid> | all ) used-page |
-| 61 | <code>swpbo clear port &lt;PORT_LIST:ports&gt; queue ( &lt;MASK_LIST:qid&gt; &#124; all ) used-page</code> | 执行 swpbo clear port <PORT_LIST:ports> queue ( <MASK_LIST:qid> | all ) used-page |
-| 62 | <code>swpbo set link-state ( link-down &#124; link-up )</code> | 执行 swpbo set link-state ( link-down | link-up ) |
-| 63 | <code>swpbo get link-state</code> | 执行 swpbo get link-state |
-| 64 | <code>swpbo get port &lt;PORT_LIST:ports&gt; dsc</code> | 执行 swpbo get port <PORT_LIST:ports> dsc |
-| 65 | <code>swpbo clear port &lt;PORT_LIST:ports&gt; dsc</code> | 执行 swpbo clear port <PORT_LIST:ports> dsc |
-| 66 | <code>swpbo set sram ( bist &#124; drf-bist )</code> | 执行 swpbo set sram ( bist | drf-bist ) |
-| 67 | <code>swpbo dump counter ponnic</code> | 执行 swpbo dump counter ponnic |
-| 68 | <code>swpbo clear counter group ( &lt;MASK_LIST:group&gt; &#124; all )</code> | 执行 swpbo clear counter group ( <MASK_LIST:group> | all ) |
-| 69 | <code>swpbo set counter group &lt;UINT:grp&gt; qid ( &lt;MASK_LIST:qid&gt; &#124; all )</code> | 执行 swpbo set counter group <UINT:grp> qid ( <MASK_LIST:qid> | all ) |
-| 70 | <code>swpbo get counter group &lt;UINT:grp&gt;</code> | 执行 swpbo get counter group <UINT:grp> |
-| 71 | <code>swpbo dump counter group ( &lt;MASK_LIST:group&gt; &#124; all )</code> | 执行 swpbo dump counter group ( <MASK_LIST:group> | all ) |
-| 72 | <code>swpbo dump counter swpbo</code> | 执行 swpbo dump counter swpbo |
-| 73 | <code>swpbo clear counter swpbo</code> | 执行 swpbo clear counter swpbo |
-| 74 | <code>swpbo dump config memory</code> | 执行 swpbo dump config memory |
+| 46 | <code>swpbo init</code> | Runs swpbo init |
+| 47 | <code>swpbo init page-size ( 128 &#124; 256 &#124; 512 &#124; 1024 ) page-count ( 512 &#124; 1024 &#124; 2048 &#124; 4096 )</code> | Runs swpbo init page-size ( 128 | 256 | 512 | 1024 ) page-count ( 512 | 1024 | 2048 | 4096 ) |
+| 48 | <code>swpbo get port &lt;PORT_LIST:ports&gt; state</code> | Runs swpbo get port <PORT_LIST:ports> state |
+| 49 | <code>swpbo set port &lt;PORT_LIST:ports&gt; state ( enable &#124; disable )</code> | Runs swpbo set port <PORT_LIST:ports> state ( enable | disable ) |
+| 50 | <code>swpbo get port &lt;PORT_LIST:ports&gt; auto-conf</code> | Runs swpbo get port <PORT_LIST:ports> auto-conf |
+| 51 | <code>swpbo set port &lt;PORT_LIST:ports&gt; auto-conf ( enable &#124; disable )</code> | Runs swpbo set port <PORT_LIST:ports> auto-conf ( enable | disable ) |
+| 52 | <code>swpbo set port &lt;PORT_LIST:ports&gt; dsc-runout sram &lt;UINT:sram_th&gt; dram &lt;UINT:dram_th&gt;</code> | Runs swpbo set port <PORT_LIST:ports> dsc-runout sram <UINT:sram_th> dram <UINT:dram_th> |
+| 53 | <code>swpbo get port &lt;PORT_LIST:ports&gt; dsc-runout</code> | Runs swpbo get port <PORT_LIST:ports> dsc-runout |
+| 54 | <code>swpbo set port &lt;PORT_LIST:ports&gt; threshold &lt;UINT:port_th&gt;</code> | Runs swpbo set port <PORT_LIST:ports> threshold <UINT:port_th> |
+| 55 | <code>swpbo get port &lt;PORT_LIST:ports&gt; threshold</code> | Runs swpbo get port <PORT_LIST:ports> threshold |
+| 56 | <code>swpbo get port &lt;PORT_LIST:ports&gt; used-page</code> | Runs swpbo get port <PORT_LIST:ports> used-page |
+| 57 | <code>swpbo clear port &lt;PORT_LIST:ports&gt; used-page</code> | Runs swpbo clear port <PORT_LIST:ports> used-page |
+| 58 | <code>swpbo set port &lt;PORT_LIST:ports&gt; queue ( &lt;MASK_LIST:qid&gt; &#124; all ) threshold &lt;UINT:queue_th&gt;</code> | Runs swpbo set port <PORT_LIST:ports> queue ( <MASK_LIST:qid> | all ) threshold <UINT:queue_th> |
+| 59 | <code>swpbo get port &lt;PORT_LIST:ports&gt; queue ( &lt;MASK_LIST:qid&gt; &#124; all ) threshold</code> | Runs swpbo get port <PORT_LIST:ports> queue ( <MASK_LIST:qid> | all ) threshold |
+| 60 | <code>swpbo get port &lt;PORT_LIST:ports&gt; queue ( &lt;MASK_LIST:qid&gt; &#124; all ) used-page</code> | Runs swpbo get port <PORT_LIST:ports> queue ( <MASK_LIST:qid> | all ) used-page |
+| 61 | <code>swpbo clear port &lt;PORT_LIST:ports&gt; queue ( &lt;MASK_LIST:qid&gt; &#124; all ) used-page</code> | Runs swpbo clear port <PORT_LIST:ports> queue ( <MASK_LIST:qid> | all ) used-page |
+| 62 | <code>swpbo set link-state ( link-down &#124; link-up )</code> | Runs swpbo set link-state ( link-down | link-up ) |
+| 63 | <code>swpbo get link-state</code> | Runs swpbo get link-state |
+| 64 | <code>swpbo get port &lt;PORT_LIST:ports&gt; dsc</code> | Runs swpbo get port <PORT_LIST:ports> dsc |
+| 65 | <code>swpbo clear port &lt;PORT_LIST:ports&gt; dsc</code> | Runs swpbo clear port <PORT_LIST:ports> dsc |
+| 66 | <code>swpbo set sram ( bist &#124; drf-bist )</code> | Runs swpbo set sram ( bist | drf-bist ) |
+| 67 | <code>swpbo dump counter ponnic</code> | Runs swpbo dump counter ponnic |
+| 68 | <code>swpbo clear counter group ( &lt;MASK_LIST:group&gt; &#124; all )</code> | Runs swpbo clear counter group ( <MASK_LIST:group> | all ) |
+| 69 | <code>swpbo set counter group &lt;UINT:grp&gt; qid ( &lt;MASK_LIST:qid&gt; &#124; all )</code> | Runs swpbo set counter group <UINT:grp> qid ( <MASK_LIST:qid> | all ) |
+| 70 | <code>swpbo get counter group &lt;UINT:grp&gt;</code> | Runs swpbo get counter group <UINT:grp> |
+| 71 | <code>swpbo dump counter group ( &lt;MASK_LIST:group&gt; &#124; all )</code> | Runs swpbo dump counter group ( <MASK_LIST:group> | all ) |
+| 72 | <code>swpbo dump counter swpbo</code> | Runs swpbo dump counter swpbo |
+| 73 | <code>swpbo clear counter swpbo</code> | Runs swpbo clear counter swpbo |
+| 74 | <code>swpbo dump config memory</code> | Runs swpbo dump config memory |
 
 ## 9. Dangerous commands
 
@@ -3473,22 +3492,27 @@ PBO: burst output / optical power parameters (PON domain).
 |---|---|
 | `switch reset ( switch-core \| chip \| global )` | resets switch core / chip, all links drop |
 | `debug reboot soc` | reboots the SoC |
-| `register set <addr> <val>` | writes a switch-core register directly |
+| `register set <addr> <val>` | writes a switch-core register directly; a wrong address may hang the chip |
 | `debug set memory / soc-memory <addr> <val>` | writes memory-mapped registers |
 | `l2-table del all` | clears the whole L2 table, full flooding |
+| `l2-table clear l2-table` | same as above, with even more thorough semantics |
 | `acl clear` / `classf clear` | removes all ACL/classifier rules |
 | `mib reset counter global` | zeroes all counters; dump first |
 | `switch set system-init ...` | replays init config over the running state |
+| `debug set register dump enable` | enables register read/write logging; high-frequency printing slows the system |
 
 ## 10. Difference from RTL9617C
+
+The 9617C private capabilities live on debugfs (36 nodes, each documented in six parts: path and permissions, hardware table size, subcommands, key values, examples, pitfalls). The 8198D BSP takes a different route:
 
 | | RTL9617C (Taurus) | RTL8198D (BPI BSP) |
 |---|---|---|
 | Private entry | debugfs files, read/write as command | diagshell subcommands over `/dev/rtcore` |
 | Granularity | node + subcommands/keys | 38 modules, 2890 commands |
 | Script friendliness | `echo > /sys/kernel/debug/...` | drive diagshell or ioctl directly |
+| Typical capabilities | FE/TE/PON flow tables, mirroring, QoS | full set of ports, L2, ACL, classifier, QoS, RG |
 
-RTL9617C is "file as interface"; RTL8198D BSP is "shell as interface".
+RTL9617C is "file as interface"; RTL8198D BSP is "shell as interface". Do not carry the 9617C `echo` usage over to the 8198D, and do not run diagshell commands on stock OpenWrt firmware.
 
 ## 11. Quick reference
 
@@ -3505,6 +3529,7 @@ RTL9617C is "file as interface"; RTL8198D BSP is "shell as interface".
 | pin a static entry | `l2-table add mac-ucast vid 100 mac-address 00:11:22:33:44:55 spn 2 static state enable` |
 | flush L2 | `l2-table set flush mac-ucast` |
 | aging time | `l2-table set aging-time 300` |
+| unicast lookup-miss action | `l2-table get lookup-miss port 1 unicast action` |
 | create a VLAN | `vlan set vid 100 state enable` |
 | add a port to VLAN | `vlan set member port 2 vid 100 state enable` |
 | ACL rule | `acl set rule dmac data 00:11:22:33:44:55 mask ff:ff:ff:ff:ff:00` |

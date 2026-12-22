@@ -51,6 +51,14 @@ docs/{en,zh-Hans,zh-Hant}/fs-reference.md        /dev/rtcore 与 procfs 逐文�
 tools/gen_command_reference.py                   从 .cli 复现命令表
 ```
 
+以下每篇文档均提供三种语言版本，点击对应语言即可打开：
+
+| 文档 | 简体中文 | English | 繁體中文 |
+|---|---|---|---|
+| 控制面总览 | [简体中文](docs/zh-Hans/overview.md) | [English](docs/en/overview.md) | [繁體中文](docs/zh-Hant/overview.md) |
+| diagshell 命令字典（38 模块、2890 条命令） | [简体中文](docs/zh-Hans/diagshell-reference.md) | [English](docs/en/diagshell-reference.md) | [繁體中文](docs/zh-Hant/diagshell-reference.md) |
+| `/dev/rtcore` 与 procfs 逐文件详解 | [简体中文](docs/zh-Hans/fs-reference.md) | [English](docs/en/fs-reference.md) | [繁體中文](docs/zh-Hant/fs-reference.md) |
+
 ## 快速上手
 
 ```sh

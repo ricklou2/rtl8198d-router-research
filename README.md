@@ -37,8 +37,8 @@ Board init: `drivers/soc/realtek/board_rtl8198d.c`. Platform DAL: `sdk/src/dal/r
 |---|---|
 | Modules | 38 |
 | Command lines | 2890 |
-| diagshell body | 3529 lines per language |
-| fs body | 233 lines per language |
+| diagshell body | 3,554–3,564 lines per language |
+| fs body | 213–245 lines per language |
 | FS nodes | `/dev/rtcore`, `/proc/eth_nic*`, `/proc/igmp/*`, `/proc/rg`, `/proc/phy_recovery` |
 
 ## Layout
@@ -50,6 +50,14 @@ docs/{en,zh-Hans,zh-Hant}/diagshell-reference.md  shell command dictionary (38 m
 docs/{en,zh-Hans,zh-Hant}/fs-reference.md         /dev/rtcore and procfs, file by file
 tools/gen_command_reference.py                    regenerates command tables from .cli
 ```
+
+Every document below is available in three languages. Click a language to open it:
+
+| Document | 简体中文 | English | 繁體中文 |
+|---|---|---|---|
+| Control-plane overview | [简体中文](docs/zh-Hans/overview.md) | [English](docs/en/overview.md) | [繁體中文](docs/zh-Hant/overview.md) |
+| diagshell command dictionary (38 modules, 2890 commands) | [简体中文](docs/zh-Hans/diagshell-reference.md) | [English](docs/en/diagshell-reference.md) | [繁體中文](docs/zh-Hant/diagshell-reference.md) |
+| `/dev/rtcore` and procfs reference, file by file | [简体中文](docs/zh-Hans/fs-reference.md) | [English](docs/en/fs-reference.md) | [繁體中文](docs/zh-Hant/fs-reference.md) |
 
 ## Quick start
 

@@ -161,7 +161,7 @@ dmesg | tail -3
 
 寫錯格式會列印 `error!` 並呼叫 `port_status_help()` 給出用法。
 
-**這條比 diagshell 的 `port get status` 更底層**：它走 NIC 的 DAL，不經 CLI 解析，適合指令碼里確認"埠在交換機側到底是什麼狀態"。
+**這條比 diagshell 的 `port get status` 更底層**：它走 NIC 的 DAL，不經 CLI 解析，適合指令碼裡確認"埠在交換機側到底是什麼狀態"。
 
 ### 3.6 `asic_counter`
 

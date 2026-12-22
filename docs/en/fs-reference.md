@@ -30,13 +30,15 @@ Do not open the device and issue ioctls yourself: the numbers and structs are a 
 
 ## 3. `/proc/eth_nic*` (per GMAC)
 
-`eth_nic`, `eth_nic1`, `eth_nic2` are directories for GMAC0/1/2. File table: `rtk_ni_proc_table[]` at `nicDriver/re8686_rtl9607c.c:11822`.
+`eth_nic`, `eth_nic1`, `eth_nic2` are directories for GMAC0/1/2 (symlink names come from `rtl8686_proc_dir_name_symlink[]`, actual directory names from `rtl8686_proc_dir_name[]`). The file table is `rtk_ni_proc_table[]` at `nicDriver/re8686_rtl9607c.c:11822`.
+
+### 3.1 File list
 
 | File | Read | Write | Notes |
 |---|---|---|---|
 | `dbg_level` | current level | hex value | `simple_strtoul(buf, NULL, 16)` |
 | `dbg_times` | repeat count | hex value | debug print repeats |
-| `hw_reg` | **printk dump, empty `cat`** | `reset` / `swint` only | see 3.2 |
+| `hw_reg` | **printk dump, empty `cat`** | `reset` / `swint` only | see 3.3 |
 | `sw_cnt` | `seq_printf`, visible via cat | writable | RX/TX software counters |
 | `rx_ring` / `tx_ring` | ring state | — | — |
 | `rx_ring_detail` / `tx_ring_detail` | per-descriptor detail | — | use when a ring stalls |
@@ -54,7 +56,7 @@ Do not open the device and issue ioctls yourself: the numbers and structs are a 
 | `wifi_tx_qos_mapping` | — | — | `CONFIG_RTL8192CD` |
 | `tx_tdu_poll` | polling state | writable | `TX_KICK_RING_USING_POLLING` |
 
-### 3.1 `dbg_level` / `dbg_times`
+### 3.2 `dbg_level` / `dbg_times`
 
 Written in **hex**, not decimal:
 
@@ -67,7 +69,7 @@ dmesg -w | grep -i rtl
 
 Reset to `0` when done; verbose printing slows forwarding.
 
-### 3.2 `hw_reg` — the most misunderstood node
+### 3.3 `hw_reg` — the most misunderstood node
 
 Its read path is a series of `printk` calls and returns `len = 0`:
 
@@ -94,9 +96,15 @@ echo swint > /proc/eth_nic/hw_reg     # SWINT_REG bit24
 
 Anything else prints `error input !`.
 
-### 3.3 `sw_cnt`
+### 3.4 `sw_cnt`
 
 Uses `seq_printf`, so `cat` works:
+
+```sh
+cat /proc/eth_nic/sw_cnt
+```
+
+The output comes in paired counters, for example:
 
 ```
 rx_hw_num   : 123456    rx_sw_num   : 123450
@@ -106,9 +114,15 @@ rdu         :      0    frag        :      0
 
 Persistent mismatch between `rx_hw_num` and `rx_sw_num` points at a ring or interrupt problem; `rer_runt` short frames, `rer_ovf` overflow, `rdu` descriptor unavailable, `frag` fragments.
 
-### 3.4 `port_status`
+### 3.5 `port_status`
 
 Read iterates over existing ports and calls `port_dump_info()`, again via **printk**:
+
+```c
+printk(KERN_CONT "Port:%d Status:%s Speed:%s Duplex:%s TX_FC:%s RX_FC:%s\n", ...);
+```
+
+So the output looks like this:
 
 ```
 Port:0 Status:link Speed:1000M Duplex:full TX_FC:enable RX_FC:enable
@@ -121,13 +135,25 @@ echo "get 3" > /proc/eth_nic/port_status; dmesg | tail -3
 
 Badly formed writes print `error!` and call `port_status_help()`. This path bypasses the CLI parser and goes straight to the NIC DAL.
 
-### 3.5 `asic_counter`
+### 3.6 `asic_counter`
 
 Read calls `asic_counter_dump_info()` per port, printk again:
 
 ```sh
 cat /proc/eth_nic/asic_counter; dmesg | tail -40
 ```
+
+The write entry can clear counters or set the mode; exact parameters follow the parsing in `asic_counter_write` (which may differ across BSP versions).
+
+### 3.7 `dev_port_mapping`
+
+The first file to check when port numbers look mismatched:
+
+```sh
+cat /proc/eth_nic/dev_port_mapping
+```
+
+It gives the correspondence between Linux device ports (`eth0`/`eth1`...) and switch port numbers. After the BSP dts changes `reg`/`phy-handle`, this mapping no longer matches intuition.
 
 ## 4. `/proc/igmp`
 
@@ -136,11 +162,26 @@ cat /proc/eth_nic/asic_counter; dmesg | tail -40
 | `dump/` | `devConfig`, `memUsed`, `igmpInfo`, `igmpDebug`, `devStatistic`, `nextGroupStatistic` | read-only (`S_IRUGO`) |
 | `ctrl/` | `igmpConfig`, `igmp6Config`, `brConfig`, `whiteList`, `blackList`, `ignoreGroup`, `groupWeight`, `igmphook`, `hwControl`, `hwCbMode`, `internalCtrlProc`, `unknownFlood`, `trapWlanToPS`, `skbMarkExtraSwitchPortId`, `mrouteMapping` | writable |
 
+Typical usage:
+
+```sh
+cat /proc/igmp/dump/igmpInfo        # current groups and members
+cat /proc/igmp/dump/devConfig       # device-level config
+cat /proc/igmp/ctrl/whiteList       # whitelist
+echo ... > /proc/igmp/ctrl/igmpConfig
+```
+
 The diagshell `igmp` module has only 18 configuration commands and no membership listing; the membership tables exist only here. Debug a non-forwarding group with `dump/igmpInfo` plus `ctrl/whiteList` / `ctrl/ignoreGroup`.
 
 ## 5. `/proc/rg` and `/proc/rg2`
 
-RG engine dumps from `romeDriver/rtk_rg_*RomeDriver.c`. `rg2` parents the grouped subdirs. File sets vary with the `romeDriver` version, and some nodes are interactive (write a command, read a result) — `cat` one first to see its usage.
+RG engine directories created by `romeDriver/rtk_rg_*RomeDriver.c`:
+
+```sh
+ls /proc/rg /proc/rg2
+```
+
+`rg2` parents the grouped subdirs, which hold dump files for L3 routes, NAT, PPPoE, tunnels and other tables. File sets vary with the `romeDriver` version, and some nodes are interactive (write a command, read a result) — `cat` one first to see its usage.
 
 ## 6. `/proc/phy_recovery`
 
